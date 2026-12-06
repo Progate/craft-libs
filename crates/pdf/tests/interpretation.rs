@@ -75,8 +75,8 @@ mod device {
     ///
     /// A text object that shows no glyph at all is a different case: there the clipping path is
     /// unchanged, as readers leave it.
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn a_glyph_shown_in_a_clipping_mode_clips_even_with_no_outline() {
         // `7 Tr` is clip-only, and the glyph shown has no outline: the clip is empty.
         let empty = clips_of("q BT 7 Tr /F1 12 Tf 4 4 Td ( ) Tj ET 1 0 0 rg 0 0 40 20 re f Q");
@@ -109,7 +109,7 @@ mod device {
 
 /// What the clip does to the page, rendered: the device test above shows the clip the interpreter
 /// sets, this shows the pixels it leaves (noted in review).
-#[cfg(all(feature = "raster", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raster", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod rendered {
     use craft_pdf::raster::{self, Options, RenderCache};
 
@@ -195,8 +195,8 @@ mod rectangles {
         shapes
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn a_closed_path_through_the_corners_out_of_order_is_not_a_rectangle() {
         // A bow tie: every point is a corner of the bounding box, but two sides are diagonals.
         let shapes = draw("0 0 0 RG 10 10 m 50 40 l 10 40 l 50 10 l h S");
@@ -283,8 +283,8 @@ mod image_limits {
         images
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn device_rgb_samples_arrive_as_written() {
         assert_eq!(draw(DecodeLimits::default()).0, [Some(((0..24).collect::<Vec<u8>>(), None))]);
         // An inverted `/Decode` inverts them.
@@ -292,16 +292,16 @@ mod image_limits {
         assert_eq!(draw_with(DecodeLimits::default(), &format!("{RGB} /Decode [1 0 1 0 1 0]")).rgb(), [Some(inverted)]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn a_color_key_mask_reads_device_rgb_samples() {
         // Pixels 0 (0, 1, 2) and 1 (3, 4, 5) have every sample in 0 to 5, so they are masked out.
         let images = draw_with(DecodeLimits::default(), &format!("{RGB} /Mask [0 5 0 5 0 5]"));
         assert_eq!(images.0, [Some(((0..24).collect::<Vec<u8>>(), Some(vec![0, 0, 255, 255, 255, 255, 255, 255])))]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn a_color_key_mask_of_an_emptied_gray_image_reads_its_padding() {
         // A 1-bit inverted gray image whose samples the byte limit leaves out: the missing samples
         // read as 0, white once inverted, and inside the key range, so every pixel is masked out.
@@ -310,15 +310,15 @@ mod image_limits {
         assert_eq!(images.0, [Some((vec![255; 24], Some(vec![0; 8])))]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn the_pixel_limit_comes_from_the_document() {
         assert_eq!(draw(DecodeLimits::default().with_max_image_pixels(7)).0, [None], "8 pixels are past a limit of 7");
         assert_eq!(draw(DecodeLimits::default().with_max_image_pixels(8)).rgb(), [Some((0..24).collect::<Vec<u8>>())]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn the_image_byte_limit_comes_from_the_document() {
         // The run-length filter stops at 10 bytes: one row is left, its last two samples zero.
         let cut: Vec<u8> = (0..10).chain([0, 0]).collect();

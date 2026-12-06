@@ -106,7 +106,7 @@ pub struct FrameTrace {
 impl FrameTrace {
     /// Reads the environment variable `var` (off on wasm, which has no environment).
     pub fn from_env(var: &str) -> Self {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(v) = std::env::var_os(var) {
             return Self::from_value(&v.to_string_lossy());
         }
@@ -119,7 +119,7 @@ impl FrameTrace {
     pub fn from_value(v: &str) -> Self {
         let v = v.trim();
         let output = match v {
-            _ if cfg!(target_arch = "wasm32") => Output::Off,
+            _ if cfg!(all(target_arch = "wasm32", target_os = "unknown")) => Output::Off,
             "" | "0" | "off" | "false" => Output::Off,
             "1" | "stderr" | "true" => Output::Stderr,
             path => Output::Csv(path.into()),
@@ -172,7 +172,7 @@ impl FrameTrace {
             wait: percentiles(rows.windows(2).filter_map(|w| Some((w[1].interval - w[1].cpu_prev?).max(0.0))).collect()),
         };
         eprintln!("{}", summary.line());
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Output::Csv(path) = &self.output
             && let Err(e) = append_csv(path, self.gestures, &rows)
         {
@@ -207,7 +207,7 @@ fn csv(gesture: usize, rows: &[Row], header: bool) -> String {
     s
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn append_csv(path: &std::path::Path, gesture: usize, rows: &[Row]) -> std::io::Result<()> {
     use std::io::Write as _;
     let header = std::fs::metadata(path).map_or(true, |m| m.len() == 0);

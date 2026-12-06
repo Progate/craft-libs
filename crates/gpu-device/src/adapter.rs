@@ -149,12 +149,12 @@ fn native_instance_with_backends(backends: wgpu::Backends) -> Result<wgpu::Insta
     if backends.is_empty() {
         return Err(crate::OpenError::NoAdapter);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         static SHARED: std::sync::OnceLock<wgpu::Instance> = std::sync::OnceLock::new();
         Ok(SHARED.get_or_init(|| wgpu::Instance::new(native_descriptor())).clone())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         Ok(wgpu::Instance::new(native_descriptor()))
     }
@@ -597,7 +597,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn native_instance_is_shared_across_callers() {
         let gate = std::sync::Barrier::new(3);
         std::thread::scope(|scope| {
@@ -667,7 +667,7 @@ pub(crate) mod tests {
     /// features, an Intel Gen 9 to Gen 11 GPU's DirectX 12 entry, or the best other adapter.
     /// `None` only when every usable adapter is that Intel Vulkan entry. Passes without adapters.
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn on_this_host_the_choice_is_wgpus_unless_a_correction_applies() {
         let backends = wgpu::Backends::PRIMARY;
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor { backends, ..wgpu::InstanceDescriptor::new_without_display_handle() });

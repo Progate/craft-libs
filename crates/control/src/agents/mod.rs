@@ -59,29 +59,29 @@
 
 // The links above name items of the `agents` feature; without it they have nothing to point at,
 // and the docs of the settings alone still build.
-#![cfg_attr(not(all(feature = "agents", not(target_arch = "wasm32"))), allow(rustdoc::broken_intra_doc_links))]
+#![cfg_attr(not(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown")))), allow(rustdoc::broken_intra_doc_links))]
 
 mod settings;
 pub use settings::{AgentSettings, WhenAppClosed, agents_allowed, folder};
 
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod connection;
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod folders;
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod live;
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod switch;
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use connection::{
     CONNECTION_FILE, Connection, PROBE_TIMEOUT, TOKEN_FILE, probe, read_connection, remove_connection, remove_stale_connection, write_connection,
 };
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use folders::{AgentFolders, DEFAULT_FOLDER_PARENTS, FOLDERS_TOOL, FOLDERS_TOOL_DESCRIPTION, default_folder, folders_answer, folders_tool};
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use live::{
     ConnectFn, Consent, ConsentFn, HeadlessFn, HeadlessFolders, LAUNCH_POLL, LAUNCH_TIMEOUT, LaunchFn, Live, LiveConfig, Route, Window, find_window,
     launcher,
 };
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use switch::{AgentSwitch, POLL, launcher_allows, mcp_flag};

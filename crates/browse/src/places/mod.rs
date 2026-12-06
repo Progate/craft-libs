@@ -22,7 +22,7 @@ pub(crate) mod tests;
 use std::path::{Path, PathBuf};
 
 pub use cache::{Entries, FolderCache, Listing, Roots};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use directories::SystemDirectories;
 pub use directories::{Directories, Entry, FakeDirectories, Folder, FolderEntries, StandardFolder, Volume};
 

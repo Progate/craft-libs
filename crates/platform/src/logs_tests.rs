@@ -6,7 +6,7 @@ use super::*;
 
 const NAMES: LogNames = LogNames::new("photocraft");
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn temp_dir(tag: &str) -> PathBuf {
     use std::sync::atomic::{AtomicUsize, Ordering};
     static N: AtomicUsize = AtomicUsize::new(0);
@@ -15,7 +15,7 @@ fn temp_dir(tag: &str) -> PathBuf {
     d
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read(path: &Path) -> String {
     std::fs::read_to_string(path).expect("read log")
 }
@@ -174,7 +174,7 @@ fn records_from_many_threads_are_whole_lines() {
 }
 
 // Each start shifts app.log to app.1.log and app.2.log; while another instance holds the owner lock, a start writes app-<pid>.log and leaves the chain alone.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn rotation_keeps_previous_logs_and_a_running_instance_log() {
     let dir = temp_dir("rotate");

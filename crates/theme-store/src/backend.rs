@@ -2,7 +2,7 @@
 
 use std::{collections::BTreeMap, io, path::PathBuf, sync::Arc, time::Duration};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::disk::Disk;
 
 /// What changes when a file is replaced: length, modification time and, on Unix, the inode
@@ -36,7 +36,7 @@ pub struct LibraryFile {
 }
 
 // Only the disk backend fails these ways; web builds have none.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) enum WriteError {
     /// The file changed between the read under the lock and the rename: another writer ignored
     /// the lock (network file systems). For a theme, also a file that isn't the expected one.
@@ -44,7 +44,7 @@ pub(crate) enum WriteError {
     Io(io::Error),
 }
 
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) enum LockError {
     Busy,
     Io(io::Error),
@@ -52,14 +52,14 @@ pub(crate) enum LockError {
 
 /// Held for the duration of a write; the OS releases the lock when the file closes.
 pub(crate) struct Lock {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     _file: Option<std::fs::File>,
 }
 
 impl Lock {
     fn none() -> Self {
         Lock {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _file: None,
         }
     }
@@ -67,7 +67,7 @@ impl Lock {
 
 pub(crate) enum Backend {
     Memory(Memory),
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     Disk(Disk),
 }
 
@@ -99,7 +99,7 @@ impl Backend {
     pub fn dir(&self) -> Option<PathBuf> {
         match self {
             Backend::Memory(_) => None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => Some(d.dir.clone()),
         }
     }
@@ -110,7 +110,7 @@ impl Backend {
                 let _ = timeout;
                 Ok(Lock::none())
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.lock(timeout).map(|f| Lock { _file: Some(f) }),
         }
     }
@@ -119,7 +119,7 @@ impl Backend {
     pub fn read_selection(&self, cap: usize) -> io::Result<Option<Vec<u8>>> {
         match self {
             Backend::Memory(m) => Ok(m.selection.as_ref().map(|(b, _)| capped(b, cap))),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.read_capped(&d.selection_path(), cap),
         }
     }
@@ -127,7 +127,7 @@ impl Backend {
     pub fn selection_stamp(&self) -> io::Result<Option<FileStamp>> {
         match self {
             Backend::Memory(m) => Ok(m.selection.as_ref().map(|(b, s)| mem_stamp(b, *s))),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.stamp(&d.selection_path()),
         }
     }
@@ -140,7 +140,7 @@ impl Backend {
                 let _ = expected;
                 Ok(())
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.write_selection(bytes, expected),
         }
     }
@@ -152,7 +152,7 @@ impl Backend {
                 m.selection = None;
                 Ok(None)
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.move_aside_selection().map(Some),
         }
     }
@@ -164,7 +164,7 @@ impl Backend {
                 let _ = moved;
                 Ok(())
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.restore_selection(moved),
         }
     }
@@ -172,7 +172,7 @@ impl Backend {
     pub fn list(&self) -> io::Result<Vec<LibraryFile>> {
         match self {
             Backend::Memory(m) => Ok(m.library.iter().map(|(stem, (b, s))| LibraryFile { stem: stem.clone(), stamp: mem_stamp(b, *s) }).collect()),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.list(),
         }
     }
@@ -180,7 +180,7 @@ impl Backend {
     pub fn read_theme(&self, stem: &str, cap: usize) -> io::Result<Option<Vec<u8>>> {
         match self {
             Backend::Memory(m) => Ok(m.library.get(stem).map(|(b, _)| capped(b, cap))),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.read_capped(&d.theme_path(stem), cap),
         }
     }
@@ -188,7 +188,7 @@ impl Backend {
     pub fn theme_stamp(&self, stem: &str) -> io::Result<Option<FileStamp>> {
         match self {
             Backend::Memory(m) => Ok(m.library.get(stem).map(|(b, s)| mem_stamp(b, *s))),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.stamp(&d.theme_path(stem)),
         }
     }
@@ -204,7 +204,7 @@ impl Backend {
                 m.library.insert(stem.to_owned(), (Arc::from(bytes), serial));
                 Ok(())
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.create_theme(stem, bytes),
         }
     }
@@ -221,7 +221,7 @@ impl Backend {
                 m.library.insert(stem.to_owned(), (Arc::from(bytes), serial));
                 Ok(mem_stamp(bytes, serial))
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.replace_theme(stem, bytes, expected),
         }
     }
@@ -234,7 +234,7 @@ impl Backend {
                 m.hidden.insert(stem.to_owned(), entry);
                 Ok(())
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.hide_theme(stem),
         }
     }
@@ -246,7 +246,7 @@ impl Backend {
                 m.library.insert(stem.to_owned(), entry);
                 Ok(())
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.unhide_theme(stem),
         }
     }
@@ -257,7 +257,7 @@ impl Backend {
                 m.hidden.remove(stem);
                 Ok(())
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.purge_hidden_theme(stem),
         }
     }
@@ -268,7 +268,7 @@ impl Backend {
                 Some(_) => Ok(()),
                 None => Err(io::ErrorKind::NotFound.into()),
             },
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Backend::Disk(d) => d.remove_theme(stem),
         }
     }

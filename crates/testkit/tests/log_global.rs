@@ -8,11 +8,11 @@ fn main() {
         println!("log_global: test");
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     cases::run();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod cases {
     use std::fmt;
     use std::sync::mpsc::{self, Receiver, Sender};

@@ -441,12 +441,12 @@ pub(super) fn half_size(img: &Image) -> Result<Image, CodecError> {
     }
     let mut out = super::bands::zeroed(len)?;
     let level = Level { data: img.data(), w: w as usize, h: h as usize, ch, sample, src_row, alpha: layout.has_alpha() };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         out.par_chunks_mut(out_row.max(1)).enumerate().for_each(|(y, row)| level.row(y, row));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     out.chunks_mut(out_row.max(1)).enumerate().for_each(|(y, row)| level.row(y, row));
     let mut img2 = Image::from_raw(nw, nh, layout, sample, out)?;
     img2.icc = img.icc.clone();

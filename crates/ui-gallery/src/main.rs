@@ -12,7 +12,7 @@ fn spec() -> AppSpec {
     AppSpec::new("craft-ui-gallery", TITLE, Defaults::new(WINDOW, WINDOW_MIN)).stories()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn main() {
     if !craft_ui_gallery::registry().install_story_sets() {
         eprintln!("the selected story commands are invalid");
@@ -26,7 +26,7 @@ fn main() {
 
 /// The web build: the gallery on the page's `gallery_canvas`, started by trunk's bundle. The number of stories goes
 /// to the browser console, to compare with the native count.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn main() {
     use eframe::wasm_bindgen::{JsCast as _, JsValue};
     use eframe::web_sys::{HtmlCanvasElement, console, window};

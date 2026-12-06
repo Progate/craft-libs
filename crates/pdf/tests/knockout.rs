@@ -92,8 +92,8 @@ fn check(page: &[u8], x: usize, y: usize, want: [u8; 3], what: &str) {
 /// image's shape is its mask, so its transparent part leaves what is under it) and for a nested
 /// group (its shape is the union of its elements' shapes, while its own elements still blend with
 /// each other).
-#[cfg_attr(not(target_arch = "wasm32"), test)]
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
 fn knockout_groups_replace_what_their_elements_cover() {
     let red = "/A gs 1 0 0 rg 20 20 150 150 re f ";
     let ko = "/I true /K true";

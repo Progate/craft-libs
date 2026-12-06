@@ -185,9 +185,9 @@ impl<'a> TiffBands<'a> {
     /// Bands decoded at once: about [`GROUP_BYTES`], at least one per worker, at most `max_alloc`.
     fn bands_per_group(&self) -> Result<usize, CodecError> {
         let band = self.p.band_bytes()?.max(1);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let workers = rayon::current_num_threads();
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let workers = 1;
         let cap = usize::try_from(self.cap).unwrap_or(usize::MAX);
         Ok((GROUP_BYTES / band).max(workers).min(cap / band).max(1))
@@ -206,9 +206,9 @@ impl<'a> TiffBands<'a> {
     /// once. Zero when strips are decoded in place. Add the decoded image itself and any
     /// extra-sample planes.
     pub fn decode_scratch_bytes(&self) -> u64 {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let workers = rayon::current_num_threads() as u64;
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let workers = 1;
         scratch_bound(self.p.lay.direct(), self.p.scratch_bytes as u64, self.p.band_rows, self.p.h, workers)
     }

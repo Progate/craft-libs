@@ -1,4 +1,4 @@
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use craft_testkit::{SourceLimits, rust_sources_with_limits};
 use std::io::ErrorKind;

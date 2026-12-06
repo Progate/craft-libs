@@ -26,7 +26,7 @@ pub const VERIFY_INTERVAL: Duration = Duration::from_secs(10);
 /// How many operation results a snapshot keeps.
 pub const RESULTS_KEPT: usize = 16;
 /// How long dropping a [`SuiteWatch`] waits for its worker.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const DROP_WAIT: Duration = Duration::from_millis(100);
 
 /// Work for the worker; [`SuiteWatch::request`] returns its id and the result appears in
@@ -180,7 +180,7 @@ pub struct SuiteWatch {
     /// Whether open read `selection.json`, so generation 0 holds the disk state.
     selection_read: bool,
     next_request: AtomicU64,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     worker: Option<Worker>,
 }
 
@@ -195,7 +195,7 @@ impl SuiteWatch {
     /// its preferences, which the first snapshot shows until the folder has been read.
     pub fn open(dir: &SuiteDir, options: StoreOptions, wake: impl Fn() + Send + Sync + 'static) -> Self {
         let store = Store::open(dir, options);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if !dir.is_memory() {
             return Self::spawn(store, Box::new(wake), Intervals::default());
         }
@@ -232,7 +232,7 @@ impl SuiteWatch {
     /// appears in a later snapshot's [`results`](Snapshot::results).
     pub fn request(&self, op: Op) -> u64 {
         let id = self.next_request.fetch_add(1, Ordering::Relaxed) + 1;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(worker) = &self.worker {
             match worker.ops.send((id, op)) {
                 Ok(()) => return id,
@@ -272,7 +272,7 @@ impl SuiteWatch {
             app_theme: with_library_theme(app_theme),
             selection_read,
             next_request: AtomicU64::new(0),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             worker: None,
         };
         (shared, watch)
@@ -288,7 +288,7 @@ impl SuiteWatch {
         watch
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn spawn(store: Store, wake: Wake, intervals: Intervals) -> Self {
         let (shared, mut watch) = Self::build(store, wake);
         let (ops, queue) = std::sync::mpsc::channel();
@@ -326,7 +326,7 @@ impl SuiteWatch {
 impl Drop for SuiteWatch {
     fn drop(&mut self) {
         self.shared.stopped.store(true, Ordering::Release);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(worker) = self.worker.take() {
             let Worker { ops, thread, finished } = worker;
             // Closing the queue ends the worker once the requests already in it are done.
@@ -346,16 +346,16 @@ impl Drop for SuiteWatch {
 
 pub(crate) type Wake = Box<dyn Fn() + Send + Sync>;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const WORKER_NOT_STARTED: &str = "the theme watcher couldn't start; the theme folder was read once and isn't watched for changes";
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const WORKER_STOPPED: &str = "the theme watcher stopped; changes are applied directly and the theme folder isn't watched";
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const CHECK_FAILED: &str = "the theme watcher failed while checking the theme folder";
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const REQUEST_FAILED: &str = "the theme watcher failed while running this request";
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Worker {
     ops: std::sync::mpsc::Sender<(u64, Op)>,
     thread: std::thread::JoinHandle<()>,
@@ -364,21 +364,21 @@ struct Worker {
 }
 
 /// The worker's timers; tests shorten them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Intervals {
     pub stat: Duration,
     pub verify: Duration,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Default for Intervals {
     fn default() -> Self {
         Intervals { stat: STAT_INTERVAL, verify: VERIFY_INTERVAL }
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn run(shared: &Shared, queue: &std::sync::mpsc::Receiver<(u64, Op)>, intervals: Intervals) {
     use std::{
         panic::{AssertUnwindSafe, catch_unwind},
@@ -734,13 +734,13 @@ impl Engine {
         self.changed = true;
     }
 
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn watcher_failed(&mut self, what: &'static str) {
         self.changed |= set_problem(&mut self.watcher_problem, Some(Problem::Watcher(what)));
     }
 
     /// Reports a check that failed, and clears that report once a check succeeds.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn set_check_failed(&mut self, failed: bool) {
         if failed {
             self.watcher_failed(CHECK_FAILED);

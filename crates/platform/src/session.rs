@@ -112,11 +112,11 @@ impl SessionKeeper {
 /// Windows' `\\?\` prefix, which `canonicalize` adds). Unchanged on the web.
 // pdfcraft: crates/ui-egui/src/persist/last_session.rs:55 `absolute`.
 pub fn absolute(path: &str) -> String {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::path::absolute(path).map_or_else(|_| path.to_string(), |p| p.to_string_lossy().into_owned())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         path.to_string()
     }

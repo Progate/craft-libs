@@ -224,13 +224,13 @@ pub fn set_progress(label: &str) {
 /// Run closure with an execution deadline of `secs` seconds, which `CRAFT_TEST_TIMEOUT_SECS`
 /// replaces, through [`craft_testkit::with_deadline`]. Panics when the closure does not finish in
 /// time, when `secs` is zero, or when the variable is not a whole number of seconds above zero.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[track_caller]
 pub fn with_deadline<F: FnOnce() + Send + 'static>(secs: u64, f: F) {
     with_limit(craft_testkit::DeadlineLimit::new(std::time::Duration::from_secs(secs)), f);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[track_caller]
 fn with_limit<F: FnOnce() + Send + 'static>(limit: craft_testkit::DeadlineLimit<'_>, f: F) {
     craft_testkit::with_deadline(limit, "the test body", f);
