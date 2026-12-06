@@ -1,15 +1,15 @@
 //! Where recovery copies go and the folder of copies: sidecars, orphans and removal.
 
 use serde::{Deserialize, Serialize};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time::Duration;
 use std::time::SystemTime;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::migrate;
 
 /// The recovery folder's name.
@@ -62,7 +62,7 @@ pub fn recovery_dir(
 /// entries move through `.moving` and `.held` names so a half-done move is finished by the next
 /// launch.
 // pc: apps/photocraft/src/app_dirs.rs:133 adopt_legacy_recovery, :138 adopt_legacy_recovery_waiting (MIGRATION_LOCK :115, MIGRATION_WAIT :118)
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn adopt_legacy_recovery(legacy: &Path, dir: &Path) -> PathBuf {
     migrate::adopt_waiting(legacy, dir, migrate::WAIT)
 }
@@ -108,7 +108,7 @@ pub struct RecoveryEntry {
 /// autosave jobs. The folder is created owner-only (0o700 on Unix). [`open`](Self::open) takes an exclusive
 /// `instance-<session>-<pid>-<n>.lock`, so [`leftovers`](Self::leftovers) offers only copies whose run is
 /// gone, never those of another instance still running (PdfCraft).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct RecoveryStore {
     dir: PathBuf,
     session: String,
@@ -119,13 +119,13 @@ pub struct RecoveryStore {
 }
 
 // The app shares one store with its autosave jobs (`Arc<RecoveryStore>`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const _: () = {
     const fn shared<T: Send + Sync>() {}
     shared::<RecoveryStore>();
 };
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl RecoveryStore {
     // pc: crates/format/src/autosave.rs:348 RecoveryStore::new; pdfcraft: crates/ui-egui/src/persist/recovery.rs:103 claim
     /// Opens the store in `dir`, creating the folder with private permissions, and locks an
@@ -295,7 +295,7 @@ impl RecoveryStore {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for RecoveryStore {
     fn drop(&mut self) {
         let _ = self.lock.unlock();
@@ -304,7 +304,7 @@ impl Drop for RecoveryStore {
 }
 
 /// The sidecar on disk: [`RecoveryMeta`] plus the lock name of the run that wrote it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Serialize, Deserialize)]
 pub(super) struct Sidecar {
     #[serde(flatten)]
@@ -314,16 +314,16 @@ pub(super) struct Sidecar {
 }
 
 /// A sidecar larger than this is not read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const MAX_SIDECAR: u64 = 1 << 20;
 
 /// How long a temp file of an interrupted write must have been left before it is removed, far
 /// longer than any write, so another run's write in progress is never touched.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) const ORPHAN_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// The parsed sidecar with its modification time, if it is a plain readable file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn read_sidecar(path: &Path) -> Option<(Sidecar, SystemTime)> {
     let meta = std::fs::symlink_metadata(path).ok().filter(|m| m.is_file() && m.len() <= MAX_SIDECAR)?;
     let side: Sidecar = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
@@ -331,14 +331,14 @@ pub(super) fn read_sidecar(path: &Path) -> Option<(Sidecar, SystemTime)> {
 }
 
 /// An extension safe in a file name: ASCII letters and digits; empty becomes `bin`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn sanitize_extension(ext: &str) -> String {
     let s: String = ext.chars().filter(char::is_ascii_alphanumeric).collect();
     if s.is_empty() { "bin".into() } else { s }
 }
 
 /// Removes every file of `key` (copy, sidecar, whatever extension the copy had).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn remove_key(dir: &Path, key: &str) -> std::io::Result<()> {
     let mut result = Ok(());
     for e in std::fs::read_dir(dir)?.flatten() {
@@ -355,7 +355,7 @@ pub(super) fn remove_key(dir: &Path, key: &str) -> std::io::Result<()> {
 }
 
 /// Creates `dir` readable by its owner only (0o700 on Unix).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn create_private_dir(dir: &Path) -> std::io::Result<()> {
     let mut builder = std::fs::DirBuilder::new();
     builder.recursive(true);
@@ -365,7 +365,7 @@ pub(super) fn create_private_dir(dir: &Path) -> std::io::Result<()> {
 }
 
 /// Removes temp files of an interrupted atomic write that were last touched `min_age` ago.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn sweep_temp_files(dir: &Path, min_age: Duration) {
     let Ok(read) = std::fs::read_dir(dir) else { return };
     for e in read.flatten() {

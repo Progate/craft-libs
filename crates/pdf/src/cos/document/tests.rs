@@ -2466,7 +2466,7 @@ fn the_chain_row_limit_counts_rows_an_xref_stream_index_repeats() {
 }
 
 // Not on the web: it times the load on a thread, and wasm32-unknown-unknown has none.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_stream_whose_length_is_itself_and_never_ends_loads_quickly() {
     // From the nightly fuzz job: `6 0 obj << /Length 6 0 R >> stream` with no `endstream`

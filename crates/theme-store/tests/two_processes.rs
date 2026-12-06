@@ -2,7 +2,7 @@
 //! selection and one saving over a library theme: every write lands, neither update overwrites
 //! the other's field, and another process reads the last save. The test binary runs itself as
 //! the three children.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use craft_ui::testing::trial;
 use std::{path::Path, process::Command};

@@ -767,13 +767,13 @@ fn is_transient_lock(e: &io::Error) -> bool {
     e.kind() == io::ErrorKind::PermissionDenied || (cfg!(windows) && matches!(e.raw_os_error(), Some(ERROR_SHARING_VIOLATION | ERROR_LOCK_VIOLATION)))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn sleep_ms(ms: u64) {
     if ms > 0 {
         std::thread::sleep(std::time::Duration::from_millis(ms));
     }
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn sleep_ms(_ms: u64) {}
 
 /// Symbolic links followed before giving up (a loop, or an absurd chain).
@@ -811,9 +811,9 @@ pub fn temp_name(file: &str) -> String {
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
     let end = file.char_indices().map(|(i, c)| i + c.len_utf8()).take_while(|&end| end <= TEMP_STEM_BYTES).last().unwrap_or(0);
     let stem = file.get(..end).unwrap_or_default();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let pid = std::process::id();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let pid = 0;
     format!(".{stem}.{pid}-{n}.craft_tmp")
 }

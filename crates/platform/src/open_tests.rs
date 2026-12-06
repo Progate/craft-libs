@@ -3,7 +3,7 @@
 // Requests heard on another thread (a second launch, an Apple Event) reach the UI once each, in
 // the order they arrived, an open for an action never merged with a plain open, and each wakes
 // the UI: a lost wake leaves a file unopened until the user moves the mouse.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_intake_delivers_each_batch_once_in_order_and_wakes() {
     use crate::open::{FileIntake, Intake};
@@ -87,7 +87,7 @@ fn a_request_pushed_while_its_source_is_borrowed_is_taken_on_the_next_take() {
 
 // The target is one argument after `--` (or the Windows handler), so no shell reads a `&` and no
 // tool reads a leading `-` as an option.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn open_command_keeps_the_target_one_inert_argument() {
     let target = "https://x.test/?a=1&calc";
@@ -101,7 +101,7 @@ fn open_command_keeps_the_target_one_inert_argument() {
 }
 
 /// Only an application counts, never a document, a folder or a missing path.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_application_is_what_the_platform_launches() {
     use crate::open::is_application;
@@ -135,7 +135,7 @@ fn an_application_is_what_the_platform_launches() {
 
 /// A missing application is `NotFound` (the caller falls back to its default editor); anything else that is not an
 /// application is refused as `InvalidInput` before anything is started.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn open_with_reports_a_missing_application_and_refuses_what_is_not_one() {
     use crate::open::open_with;

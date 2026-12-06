@@ -12,7 +12,7 @@ pub enum HdrTransfer {
 /// Absolute luminance of SDR white in an HDR file (ITU-R BT.2408 reference white), cd/m^2.
 pub const HDR_REFERENCE_WHITE_NITS: f32 = 203.0;
 
-#[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn pq_encode(nits: f32) -> f32 {
     const M1: f32 = 2610.0 / 16384.0;
     const M2: f32 = 2523.0 / 4096.0 * 128.0;
@@ -23,7 +23,7 @@ fn pq_encode(nits: f32) -> f32 {
     ((C1 + C2 * y) / (1.0 + C3 * y)).powf(M2)
 }
 
-#[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn hlg_signal(rgb: [f32; 3]) -> [f32; 3] {
     const K: [f32; 3] = [0.2627, 0.6780, 0.0593];
     const GAMMA: f32 = 1.2;
@@ -42,7 +42,7 @@ fn hlg_signal(rgb: [f32; 3]) -> [f32; 3] {
 /// Encode an 8-bit or 16-bit SDR `Image` as AVIF (`4:4:4`, 10-bit AV1) with `quality` (`1..=100`)
 /// and `speed` (`1..=10`).
 pub fn encode_avif_with_speed(img: &Image, quality: u8, speed: u8) -> Result<Vec<u8>, CodecError> {
-    #[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     {
         let mut enc = ravif::Encoder::new()
             .with_quality(f32::from(quality.clamp(1, 100)))
@@ -88,7 +88,7 @@ pub fn encode_avif_with_speed(img: &Image, quality: u8, speed: u8) -> Result<Vec
         let res = enc.encode_rgba(ravif::Img::new(&px[..], w, h)).map_err(|e| CodecError::encode(Format::Avif, e))?;
         Ok(res.avif_file)
     }
-    #[cfg(not(all(feature = "avif", not(target_arch = "wasm32"))))]
+    #[cfg(not(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown")))))]
     {
         let _ = (img, quality, speed);
         Err(CodecError::unsupported(Format::Avif, "AVIF encoding is not available in this build"))
@@ -111,7 +111,7 @@ pub fn encode_avif_hdr(
     if n == 0 || n.checked_mul(3).is_none_or(|need| rgb.len() < need) {
         return Err(CodecError::encode(Format::Avif, "HDR AVIF: sample buffer too short"));
     }
-    #[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     {
         use rav1e::prelude::*;
         const K: [f32; 3] = [0.2627, 0.6780, 0.0593];
@@ -214,7 +214,7 @@ pub fn encode_avif_hdr(
         }
         Ok(a.to_vec(&av1, None, width, height, 10))
     }
-    #[cfg(not(all(feature = "avif", not(target_arch = "wasm32"))))]
+    #[cfg(not(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown")))))]
     {
         let _ = (width, height, rgb, quality, speed, exif, transfer);
         Err(CodecError::unsupported(Format::Avif, "AVIF encoding is not available in this build"))
@@ -223,7 +223,7 @@ pub fn encode_avif_hdr(
 
 #[cfg(test)]
 mod tests {
-    #[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn sdr_avif_uses_requested_alpha_quality() {
         use crate::{ChannelLayout, Image};
@@ -244,7 +244,7 @@ mod tests {
         assert!(actual == expected, "encoded alpha must use the requested quality");
     }
 
-    #[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn sdr_avif_keeps_exif_metadata() {
         use crate::{ChannelLayout, Image};
@@ -257,7 +257,7 @@ mod tests {
         assert!(avif.windows(exif.len()).any(|window| window == exif.as_slice()));
     }
 
-    #[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn hlg_mapping_matches_reference_white_and_peak() {
         let white = super::hlg_signal([1.0; 3]);
@@ -270,7 +270,7 @@ mod tests {
         assert_eq!(invalid, [0.0; 3]);
     }
 
-    #[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn hlg_encoded_output_signals_bt2020_hlg() {
         let avif = super::encode_avif_hdr(1, 1, &[1.0; 3], 100, 10, None, super::HdrTransfer::Hlg).unwrap();
@@ -282,7 +282,7 @@ mod tests {
         assert!(!avif.windows(4).any(|window| window == b"clli"), "HLG does not signal PQ content-light metadata");
     }
 
-    #[cfg(all(feature = "avif", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "avif", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn hlg_encoded_pixels_preserve_reference_white_and_peak() {
         let mut rgb = Vec::new();

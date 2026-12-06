@@ -21,7 +21,7 @@
 //! colour, which darkening and a camera profile turned teal.
 
 use crate::raster::{Rgb32f, par_rows};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use rayon::prelude::*;
 
 /// Clip every channel of `wb ⊙ img` at `min_c(wb_c) · clip` — i.e. at the lowest channel's clip level after WB —
@@ -165,11 +165,11 @@ fn sources(img: &Rgb32f, wb: [f32; 3], clip: f32, clipped: &impl Clipped) -> (Le
             *nr = touched.get(x.saturating_sub(MARGIN)..=(x + MARGIN).min(cw - 1)).is_some_and(|t| t.iter().any(|&t| t));
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     cells.par_chunks_mut(cw).zip(lum.par_chunks_mut(cw)).zip(near.par_chunks_mut(cw)).enumerate().for_each(|(y, ((crow, lrow), nrow))| {
         process_row(y, crow, lrow, nrow);
     });
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     for (y, ((crow, lrow), nrow)) in cells.chunks_mut(cw).zip(lum.chunks_mut(cw)).zip(near.chunks_mut(cw)).enumerate() {
         process_row(y, crow, lrow, nrow);
     }
@@ -443,9 +443,9 @@ impl<F: Fn(usize, &[f32; 3]) -> [bool; 3] + Sync> Clipped for F {}
 fn rebuild_clipped(img: &mut Rgb32f, wb: [f32; 3], clip: f32, white: [f32; 3], classify: &(impl Fn(usize, &[f32; 3]) -> Clipping + Sync)) -> usize {
     let (w, h) = (img.width, img.height);
     let clipped = |i, p: &[f32; 3]| classify(i, p).clipped;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let count = img.data.par_iter().enumerate().filter(|(i, p)| clipped(*i, p).iter().any(|&c| c)).count();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let count = img.data.iter().enumerate().filter(|(i, p)| clipped(*i, p).iter().any(|&c| c)).count();
     if count == 0 || w == 0 || h == 0 {
         return 0;

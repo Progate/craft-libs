@@ -21,7 +21,7 @@ pub(crate) fn open_url(ctx: &Context, url: &str, new_tab: bool) {
     if !crate::runtime::measure::effect(ctx, "open_url") {
         return;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if new_tab {
         if let Err(error) = craft_platform::open::open_external(url) {
             log::warn!("could not open {url:?} in a new tab: {error}");

@@ -90,7 +90,7 @@ impl Drop for SlowToDrop {
 
 // Quitting drops the probe before the app's own handle: a probe that stopped waiting early would
 // leave its handle the last one alive, and on X11 the copy would be lost at exit.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dropping_the_probe_waits_until_its_handle_has_dropped() {
     let dropped = Arc::new(std::sync::atomic::AtomicBool::new(false));

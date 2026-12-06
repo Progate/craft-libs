@@ -30,7 +30,7 @@ fn probe_fallback(backend_name: &str, device_name: &str) -> DeviceCaps {
     DeviceCaps { backend_name: backend_name.into(), device_name: device_name.into(), ..DeviceCaps::default() }
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 fn probe_caps_native() -> DeviceCaps {
     let instance = native::instance();
     let adapter = match pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default())) {
@@ -54,23 +54,23 @@ fn probe_caps_native() -> DeviceCaps {
 /// (Settings). It is advisory only: these are the adapter's maximums, not a device's granted
 /// ones. [`WgpuContext::caps`] is the authoritative, device-truth source once a context exists.
 pub fn probe_caps() -> DeviceCaps {
-    #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+    #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
     {
         probe_caps_native()
     }
 
-    #[cfg(all(not(target_arch = "wasm32"), not(feature = "adapter-probe")))]
+    #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), not(feature = "adapter-probe")))]
     {
         probe_fallback("wgpu", "probe-not-run")
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         probe_fallback("webgpu", "browser")
     }
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 mod native {
     use std::sync::{Arc, Mutex};
 
@@ -143,19 +143,19 @@ mod native {
 /// degrade path for "no adapter" (feature off, no GPU present, or the `wasm32` async-init gap).
 /// Each slot is `None` once freed (or never allocated): handles are stable indices, so a freed
 /// slot cannot simply be removed without shifting every later handle's index.
-#[cfg(not(all(not(target_arch = "wasm32"), feature = "adapter-probe")))]
+#[cfg(not(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe")))]
 enum Backing {
     Staging(Vec<Option<Vec<u8>>>),
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 enum Backing {
     Staging(Vec<Option<Vec<u8>>>),
     /// A real device. `DeviceCaps` was built from it, not from the adapter it came from.
     Device(DeviceBacking),
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 struct DeviceBacking {
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -177,10 +177,10 @@ struct DeviceBacking {
 /// on native wgpu, surfaced as a panic from inside `wgpu-core`'s own uncaptured-error path unless
 /// padded first; `craft-gpu-null`'s plain `Vec<u8>` has no such constraint, so this padding is
 /// purely an artifact of the real backend, kept invisible to every caller of this crate.
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 const COPY_ALIGN: u64 = 4;
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 struct PendingRead {
     request: ReadRequest,
     handle: HandleId,
@@ -190,7 +190,7 @@ struct PendingRead {
     state: std::sync::Arc<std::sync::Mutex<Option<Result<(), String>>>>,
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 fn resolve_pending(pending: PendingRead) -> ReadOutcome {
     let PendingRead { request, handle, staging, true_len, state } = pending;
     let result = match state.lock() {
@@ -224,7 +224,7 @@ pub struct WgpuContext {
 
 impl WgpuContext {
     pub fn new(worker_kind: WorkerKind) -> Self {
-        #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+        #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
         {
             if let Some((caps, backing)) = native::create_device() {
                 return Self { caps, worker_kind, backing, next_request: 0, ready: Vec::new() };
@@ -236,7 +236,7 @@ impl WgpuContext {
             // says caps() must never do for a context with no device.
             Self { caps: probe_fallback("wgpu", "no-device"), worker_kind, backing: Backing::Staging(Vec::new()), next_request: 0, ready: Vec::new() }
         }
-        #[cfg(not(all(not(target_arch = "wasm32"), feature = "adapter-probe")))]
+        #[cfg(not(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe")))]
         Self { caps: probe_caps(), worker_kind, backing: Backing::Staging(Vec::new()), next_request: 0, ready: Vec::new() }
     }
 
@@ -252,12 +252,12 @@ impl WgpuContext {
     /// implying a device that was never created; tests use it to skip rather than fail when the
     /// host genuinely has no usable adapter (see `crates/gpu-wgpu/src/tests.rs`).
     pub fn has_device(&self) -> bool {
-        #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+        #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
         {
             matches!(self.backing, Backing::Device(_))
         }
 
-        #[cfg(not(all(not(target_arch = "wasm32"), feature = "adapter-probe")))]
+        #[cfg(not(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe")))]
         {
             false
         }
@@ -266,7 +266,7 @@ impl WgpuContext {
     /// True once the device has reported loss. Every [`DeviceCaps`] read before this point is
     /// stale; see [`GpuContext`]'s trait docs for the recovery this context expects.
     pub fn is_device_lost(&self) -> bool {
-        #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+        #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
         if let Backing::Device(d) = &self.backing {
             return d.lost.lock().map(|g| g.is_some()).unwrap_or(false);
         }
@@ -274,7 +274,7 @@ impl WgpuContext {
     }
 
     fn take_lost_fault(&self) -> Option<GpuFault> {
-        #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+        #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
         if let Backing::Device(d) = &self.backing {
             return d.lost.lock().ok().and_then(|g| g.clone());
         }
@@ -291,7 +291,7 @@ impl GpuContext for WgpuContext {
         self.worker_kind
     }
 
-    #[cfg_attr(not(all(not(target_arch = "wasm32"), feature = "adapter-probe")), allow(unused_variables))]
+    #[cfg_attr(not(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe")), allow(unused_variables))]
     fn upload_buffer(&mut self, label: &str, bytes: &[u8]) -> Result<HandleId, GpuFault> {
         if let Some(fault) = self.take_lost_fault() {
             return Err(fault);
@@ -302,7 +302,7 @@ impl GpuContext for WgpuContext {
                 buffers.push(Some(bytes.to_vec()));
                 Ok(HandleId(id))
             }
-            #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+            #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
             Backing::Device(d) => {
                 let true_len = bytes.len() as u64;
                 let padded_len = true_len.next_multiple_of(COPY_ALIGN);
@@ -369,7 +369,7 @@ impl GpuContext for WgpuContext {
             Backing::Staging(buffers) => {
                 buffers.get(handle.0 as usize).and_then(Option::as_ref).map(Vec::len).ok_or_else(|| GpuFault::InvalidJob("bad handle".into()))
             }
-            #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+            #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
             Backing::Device(d) => {
                 d.buffers.get(handle.0 as usize).and_then(Option::as_ref).ok_or_else(|| GpuFault::InvalidJob("bad handle".into())).and_then(
                     |(_, true_len)| usize::try_from(*true_len).map_err(|_| GpuFault::Operation("buffer size exceeds host address space".into())),
@@ -392,7 +392,7 @@ impl GpuContext for WgpuContext {
                 self.ready.push(ReadOutcome { request, handle, result: Ok(bytes) });
                 Ok(request)
             }
-            #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+            #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
             Backing::Device(d) => {
                 let (buffer, true_len) =
                     d.buffers.get(handle.0 as usize).and_then(Option::as_ref).ok_or_else(|| GpuFault::InvalidJob("bad handle".into()))?;
@@ -467,7 +467,7 @@ impl GpuContext for WgpuContext {
                     *slot = None;
                 }
             }
-            #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+            #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
             Backing::Device(d) => {
                 if let Some(slot) = d.buffers.get_mut(handle.0 as usize) {
                     *slot = None;
@@ -486,10 +486,10 @@ impl GpuContext for WgpuContext {
         Ok(())
     }
 
-    #[cfg_attr(not(all(not(target_arch = "wasm32"), feature = "adapter-probe")), allow(unused_mut))]
+    #[cfg_attr(not(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe")), allow(unused_mut))]
     fn poll_reads(&mut self) -> Vec<ReadOutcome> {
         let mut outcomes = std::mem::take(&mut self.ready);
-        #[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+        #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
         if let Backing::Device(d) = &mut self.backing {
             if let Some(fault) = d.lost.lock().ok().and_then(|g| g.clone()) {
                 outcomes.extend(d.pending.drain(..).map(|p| ReadOutcome { request: p.request, handle: p.handle, result: Err(fault.clone()) }));
@@ -510,7 +510,7 @@ impl GpuContext for WgpuContext {
         outcomes
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn read_buffer(&mut self, handle: HandleId) -> Result<Vec<u8>, GpuFault> {
         let request = self.request_read(handle)?;
         loop {
@@ -548,7 +548,7 @@ impl GpuContext for WgpuContext {
     /// on a device backing drive [`request_read`](GpuContext::request_read) and
     /// [`poll_reads`](GpuContext::poll_reads) from the worker's message loop instead; see
     /// `docs/gpu-backends.md`.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn read_buffer(&mut self, handle: HandleId) -> Result<Vec<u8>, GpuFault> {
         let request = self.request_read(handle)?;
         match self.ready.iter().position(|o| o.request == request) {

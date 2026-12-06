@@ -11,9 +11,9 @@ use toml_edit::DocumentMut;
 use crate::Settings;
 use crate::document::{self, merge_changes, merge_into, set_schema_version};
 use crate::error::{LoadReport, ReadOnlyReason, SaveStatus, SettingsError, Source, TickResult};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::files::DiskFiles;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use crate::files::LocalStorageFiles;
 use crate::files::SettingsFiles;
 use crate::migrate::{self, LegacyFile, Upgrade};
@@ -61,10 +61,10 @@ pub struct OpenOptions<T> {
 
 impl<T> Default for OpenOptions<T> {
     fn default() -> Self {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let files: Arc<dyn SettingsFiles> = Arc::new(DiskFiles);
         // localStorage holds about 5 MB per site.
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let files: Arc<dyn SettingsFiles> = Arc::new(LocalStorageFiles::new(4 << 20));
         Self { location: Location::Auto, legacy: Vec::new(), debounce: DEFAULT_DEBOUNCE, probe: Probe::default(), files }
     }

@@ -1,6 +1,6 @@
 //! Integration tests of craft-platform: dialog lifecycle.
 
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft_platform::{dialog_outcome::Outcome, dialogs::NativeDialogs};
 use std::sync::{
     Arc,

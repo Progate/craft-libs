@@ -196,7 +196,7 @@ fn seed_picks_the_pattern() {
 /// A tile drawn again (its cache entry evicted, another process, an export after a preview) is the
 /// same to the bit, however many threads draw it. These draw directly: through [`tile`], the second
 /// would be the first one out of the cache.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_tile_draws_the_same_every_time() {
     let look = CrystalLook::new(25.0, 50.0);

@@ -980,9 +980,9 @@ mod tests {
         // The gate stops at the plain array (each case parses millions of operands); nightly adds the same budget inside a
         // dictionary value, behind tolerated junk, and per top-level object.
         // wasm32 has no divisor and always runs the gate's part.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let full = craft_testkit::hostile::divisor() == 1;
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let full = false;
         if !full {
             return;

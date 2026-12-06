@@ -146,9 +146,9 @@ pub fn decode_as_with(format: Format, bytes: &[u8], opts: &DecodeOptions) -> Res
         Format::Heif => heif::decode(bytes, l, opts.keep_orientation),
         Format::Jp2 => jp2::decode(bytes, l),
         Format::Jxl => jxl::decode(bytes, l),
-        #[cfg(all(feature = "avif-decode", not(target_arch = "wasm32")))]
+        #[cfg(all(feature = "avif-decode", not(all(target_arch = "wasm32", target_os = "unknown"))))]
         Format::Avif => codecs::avif_decode::decode(bytes, l, opts.keep_orientation),
-        #[cfg(not(all(feature = "avif-decode", not(target_arch = "wasm32"))))]
+        #[cfg(not(all(feature = "avif-decode", not(all(target_arch = "wasm32", target_os = "unknown")))))]
         Format::Avif => via_image::decode(format, bytes, l),
         Format::Bmp => via_image::decode(format, bytes, l).map(|mut img| {
             img.meta.dpi = bmp::resolution(bytes);
@@ -161,7 +161,7 @@ pub fn decode_as_with(format: Format, bytes: &[u8], opts: &DecodeOptions) -> Res
 
 /// Decode AVIF pixels and report their original AV1 bit depth (8, 10 or 12).
 /// The returned image may use a wider sample type, particularly for linear HDR.
-#[cfg(all(feature = "avif-decode", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "avif-decode", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub fn decode_avif_with_depth(bytes: &[u8], opts: &DecodeOptions) -> Result<(Image, u8), CodecError> {
     let (image, depth) = codecs::avif_decode::decode_with_depth(bytes, &opts.limits, opts.keep_orientation)?;
     Ok((finish_format(Format::Avif, bytes, image, opts)?, depth))
@@ -273,9 +273,9 @@ pub fn probe_size(bytes: &[u8]) -> Result<(u32, u32), CodecError> {
         }
         Format::WebP => webp::probe(bytes, l)?,
         Format::OpenExr => exr::probe(bytes, l).map(|(w, h)| (w, h, None))?,
-        #[cfg(all(feature = "avif-decode", not(target_arch = "wasm32")))]
+        #[cfg(all(feature = "avif-decode", not(all(target_arch = "wasm32", target_os = "unknown"))))]
         Format::Avif => codecs::avif_decode::probe(bytes, l).map(|(w, h)| (w, h, None))?,
-        #[cfg(not(all(feature = "avif-decode", not(target_arch = "wasm32"))))]
+        #[cfg(not(all(feature = "avif-decode", not(all(target_arch = "wasm32", target_os = "unknown")))))]
         Format::Avif => via_image::probe(format, bytes, l)?,
         Format::Gif | Format::Bmp | Format::Tga | Format::Ico | Format::Qoi | Format::Hdr => via_image::probe(format, bytes, l)?,
         _ => return Err(CodecError::unsupported(format, "no header-only size probe")),

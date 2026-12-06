@@ -22,7 +22,7 @@ use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 
 /// The app name, version and crash log directory the hook reads.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code, reason = "the file side is native only"))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code, reason = "the file side is native only"))]
 struct State {
     app: &'static str,
     version: &'static str,
@@ -42,12 +42,12 @@ fn payload_message(payload: &(dyn std::any::Any + Send)) -> String {
     payload.downcast_ref::<&str>().map(|s| (*s).to_owned()).or_else(|| payload.downcast_ref::<String>().cloned()).unwrap_or_else(|| "panic".into())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn unix_secs() -> u64 {
     (crate::clock::unix_ms() / 1000.0) as u64
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_log(summary: &str) {
     use std::io::Write;
     let Some(path) = log_path() else { return };
@@ -61,7 +61,7 @@ fn write_log(summary: &str) {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn write_log(_summary: &str) {}
 
 /// A panic caught by [`catch`].
@@ -96,7 +96,7 @@ pub fn install(app: &'static str, version: &'static str, dir: Option<PathBuf>) {
     *lock(&STATE) = Some(State { app, version, dir });
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let prev = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
             let message = redact_quoted(&payload_message(info.payload()));
@@ -105,7 +105,7 @@ pub fn install(app: &'static str, version: &'static str, dir: Option<PathBuf>) {
             let summary = format!("{message} (at {at}, thread {thread})");
             *lock(&LAST) = Some(summary.clone());
             let app = lock(&STATE).as_ref().map_or("app", |s| s.app);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 if log::log_enabled!(log::Level::Error) {
                     log::error!("{app} internal error: {summary}");
@@ -116,7 +116,7 @@ pub fn install(app: &'static str, version: &'static str, dir: Option<PathBuf>) {
                 }
                 write_log(&summary);
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 log::error!("{app} internal error: {summary}");
                 prev(info);
@@ -160,12 +160,12 @@ pub fn take_last() -> Option<String> {
 /// Today's crash log file, when [`install`] was given a directory.
 pub fn log_path() -> Option<PathBuf> {
     // filmcraft: crates/ui-egui/src/crash.rs:55
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let dir = lock(&STATE).as_ref()?.dir.clone()?;
         Some(dir.join(format!("crash-{}.log", unix_secs() / 86_400)))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
@@ -185,6 +185,6 @@ pub fn catch<T>(f: impl FnOnce() -> T) -> Result<T, Panicked> {
     })
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "crash_tests.rs"]
 mod crash_tests;

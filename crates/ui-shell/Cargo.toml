@@ -43,7 +43,7 @@ craft-svg = { workspace = true, features = ["draw"] }
 web-time = "1.1"
 
 # `embed::before_ui` takes the root window's handle (eframe's `Frame`).
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 raw-window-handle = "0.6"
 
 # `AppSpec::new` installs `craft_window::system::SystemWindows`, which reads AppKit without craft-window's egui layer.

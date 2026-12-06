@@ -69,7 +69,7 @@ roxmltree = "0.21"
 # Inflating the print-ready PDF's cross-reference and object streams (src/sheets.rs).
 miniz_oxide = "0.9"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 # The browser's print dialog (src/browser.rs): the PDF as an object URL in a hidden iframe
 # (MIT OR Apache-2.0).
 js-sys = "0.3"

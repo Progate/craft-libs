@@ -2,7 +2,7 @@
 //! values. No asset is bundled: pass a path explicitly. Does not decode pixels or modify the file.
 //! `cargo run -p craft-psd --example animation_inspect -- /path/to/input.psd`
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn inspect() -> Result<(), Box<dyn std::error::Error>> {
     use std::collections::BTreeMap;
     use std::io::Read;
@@ -94,7 +94,7 @@ fn inspect() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn main() -> std::process::ExitCode {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Err(e) = inspect() {
         eprintln!("animation inspection failed: {e}");
         return std::process::ExitCode::FAILURE;

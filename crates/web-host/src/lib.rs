@@ -34,9 +34,9 @@
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub mod files;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub mod web;
 
 /// The contract version an app reports in `ready` and a host in `host`. It changes only when a
@@ -158,7 +158,7 @@ pub fn file_name(raw: Option<&str>, fallback: &str) -> String {
 /// Remember `next` before the send. A page host can, while that send is still
 /// running, report a different state; that later report must win. A failed send
 /// restores the previous state only when nothing else recorded one.
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code))]
 pub(crate) fn note_dirty(dirty: &Cell<Option<bool>>, next: bool, post: impl FnOnce() -> bool) {
     if dirty.get() == Some(next) {
         return;
@@ -173,13 +173,13 @@ pub(crate) fn note_dirty(dirty: &Cell<Option<bool>>, next: bool, post: impl FnOn
 /// synchronously, so it can answer while the handler runs (a `saved` for the `save` the handler
 /// just posted): that message waits here and is handled as soon as the running call returns, never
 /// dropped and never given to a second, overlapping call.
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code))]
 pub(crate) struct Inbox<M, F> {
     handler: RefCell<F>,
     queue: RefCell<VecDeque<M>>,
 }
 
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code))]
 impl<M, F: FnMut(M)> Inbox<M, F> {
     pub(crate) fn new(handler: F) -> Self {
         Self { handler: RefCell::new(handler), queue: RefCell::new(VecDeque::new()) }

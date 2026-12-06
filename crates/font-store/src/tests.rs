@@ -296,7 +296,7 @@ fn a_user_index_is_never_curated_and_cant_shadow_a_built_in_source() {
     assert!(Index::from_user_bytes(v.to_string().as_bytes(), "http://fonts.example.org/index.json").is_err());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod store {
     use std::collections::HashMap;
     use std::io::{Read, Write};

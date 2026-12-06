@@ -895,7 +895,7 @@ fn tile_in(cache: &'static Cache, look: CrystalLook, seed: u32, wait: bool) -> O
         }
         // (wasm has no threads to draw on)
         if !wait
-            && !cfg!(target_arch = "wasm32")
+            && !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
             && let Some((_, stand_in)) = tiles.iter().rev().find(|(k, _)| k.2 == seed)
         {
             let stand_in = stand_in.clone();
@@ -907,9 +907,9 @@ fn tile_in(cache: &'static Cache, look: CrystalLook, seed: u32, wait: bool) -> O
     let id = (std::ptr::from_ref(cache) as usize, key);
     // a pool worker draws the tile itself: blocked, it could hold up the drawing it waits for
     // (its stack may carry a part of that drawing's parallel work); wasm has no other threads
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let on_worker = rayon::current_thread_index().is_some();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let on_worker = true;
     let drawing = if !on_worker {
         // checked, waited for and registered under one lock: two renders that miss the tile
@@ -980,7 +980,7 @@ fn draw_in_background(cache: &'static Cache, key: Key, look: CrystalLook, seed: 
 }
 
 /// Runs `draw` on the background pool.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn_in_background(draw: impl FnOnce() + Send + 'static) {
     // on a pool of its own: the renders of the drag don't queue behind its parallel bands
     match background_pool() {
@@ -989,13 +989,13 @@ fn spawn_in_background(draw: impl FnOnce() + Send + 'static) {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn spawn_in_background(draw: impl FnOnce() + Send + 'static) {
     draw();
 }
 
 /// Half the cores, for tiles drawn in the background (`None`: the pool couldn't be made).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn background_pool() -> Option<&'static rayon::ThreadPool> {
     static POOL: OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
     POOL.get_or_init(|| {

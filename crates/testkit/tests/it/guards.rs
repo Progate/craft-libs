@@ -2,10 +2,10 @@ use craft_testkit::{Finding, predefined_quit, std_instant, wgsl_float_literals, 
 
 /// A scratch folder under the system temporary folder that this test made and removes on drop,
 /// also when the test panics. A folder that already exists is never emptied or reused.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ScratchDir(std::path::PathBuf);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl ScratchDir {
     fn new(tag: &str) -> Self {
         let base = std::env::temp_dir();
@@ -33,14 +33,14 @@ impl ScratchDir {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for ScratchDir {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn file_names(sources: &[(String, String)]) -> Vec<String> {
     sources.iter().map(|(p, _)| std::path::Path::new(p).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()).collect()
 }
@@ -181,12 +181,12 @@ fn test_historical_filmcraft_wasm_clock_instant_regression() {
 
     // User's specific conditional compilation test case:
     let native_guarded_inline = r#"
-#[cfg(not(target_arch = "wasm32"))] fn timestamp() -> std::time::Instant { std::time::Instant::now() }
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))] fn timestamp() -> std::time::Instant { std::time::Instant::now() }
 "#;
     assert!(std_instant([("src/native.rs", native_guarded_inline)]).is_empty());
 
     let native_guarded_multiline = r#"
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn timestamp() -> std::time::Instant {
     std::time::Instant::now()
 }
@@ -285,7 +285,7 @@ fn test_wgsl_float_literals_in_multiple_files() {
     assert_eq!(findings[1].text, "9.99e38");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn test_predefined_quit_qualified_and_whitespace() {
     let source = r#"
@@ -718,7 +718,7 @@ fn web() {
     let c = clock::Instant::now();
 }
 fn wasm() {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     use web_time as clock;
     let d = clock::Instant::now();
 }
@@ -729,9 +729,9 @@ fn wasm() {
 #[test]
 fn std_instant_ignores_an_alias_that_only_a_native_cfg_imports() {
     let source = r#"
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time as clock;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use web_time as clock;
 
 fn now() {
@@ -762,11 +762,11 @@ fn web() { // cfg(target_os = "linux")
 #[test]
 fn std_instant_skips_only_the_item_a_native_cfg_covers() {
     let source = r#"
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native() -> std::time::Instant { std::time::Instant::now() }
 fn web() -> std::time::Instant { std::time::Instant::now() }
 
-#[cfg(all(unix, not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[inline]
 fn unix_only() {
     let t = std::time::Instant::now();
@@ -775,7 +775,7 @@ fn unix_only() {
 #[cfg(feature = "native-clock")]
 fn by_feature() { let t = std::time::Instant::now(); }
 
-#[cfg(any(target_arch = "wasm32", windows))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), windows))]
 fn also_web() { let t = std::time::Instant::now(); }
 
 #[cfg(target_os = "unknown")]
@@ -1183,7 +1183,7 @@ fn std_instant_scans_a_large_source_once() {
 #[test]
 fn std_instant_inner_cfg_covers_the_whole_file() {
     let source = r#"
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time::Instant;
 
 fn now() -> Instant {
@@ -1427,7 +1427,7 @@ fn finding_paths(findings: &[Finding]) -> Vec<&str> {
 #[test]
 fn std_instant_skips_module_files_a_native_cfg_declares() {
     let lib = r#"
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native;
 mod web;
 #[cfg(feature = "extra")]
@@ -1485,7 +1485,7 @@ fn std_instant_checks_a_module_file_that_a_web_declaration_also_names() {
     let lib = r#"
 #[cfg(windows)]
 mod imp;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod imp;
 #[cfg(unix)]
 mod sys;
@@ -1555,7 +1555,7 @@ mod platform {
 #[test]
 fn std_instant_finds_the_modules_of_a_path_attribute_file_next_to_it() {
     let lib = r#"
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[path = "platform/native.rs"]
 mod native;
 "#;
@@ -1705,7 +1705,7 @@ fn wgsl_digits_inside_unicode_identifiers_are_not_literals() {
     assert_eq!(findings[0].text, "1e39");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn test_rust_sources_filtering() {
     use craft_testkit::rust_sources;
@@ -1730,7 +1730,7 @@ fn test_rust_sources_filtering() {
     assert!(findings.is_empty());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn rust_sources_lists_a_root_inside_a_folder_named_tests() {
     let dir = ScratchDir::new("root_in_tests");
@@ -1739,7 +1739,7 @@ fn rust_sources_lists_a_root_inside_a_folder_named_tests() {
     assert_eq!(file_names(&sources), vec!["lib.rs"]);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn rust_sources_skips_build_output_folders_marked_with_cachedir_tag() {
     let dir = ScratchDir::new("cachedir");
@@ -1823,7 +1823,7 @@ fn rust_sources_skips_a_broken_symlink() {
     assert_eq!(file_names(&sources), vec!["lib.rs"]);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn scratch_dirs_leave_existing_folders_alone_and_clean_up_on_panic() {
     let taken = std::env::temp_dir().join(format!("craft_testkit_sentinel_{}_0", std::process::id()));

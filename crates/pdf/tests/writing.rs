@@ -39,14 +39,14 @@ fn document(compress: bool) -> Vec<u8> {
     writer.finish().unwrap()
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn fixed_input_does_not_read_a_clock_or_change_pdf_bytes() {
     assert_eq!(document(false), document(false));
     assert_eq!(document(true), document(true));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn retaining_a_writer_after_page_unwind_cannot_serialize_missing_pages() {
     for mode in ["page", "surface", "explicit finish"] {

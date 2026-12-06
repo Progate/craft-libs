@@ -586,14 +586,14 @@ fn zip_output_matches_the_growing_writer() {
         old.write_all(bytes).unwrap();
         let packed = zip_compress(bytes);
         assert_eq!(packed, old.finish().unwrap());
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         assert_eq!(packed.capacity(), packed.len());
     }
 }
 
 /// Workers retain only private codec state; a checked-out slot supports nested compression.
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn zip_encoder_reuse_is_private_and_retains_no_output() {
     std::thread::scope(|scope| {
         let workers: Vec<_> = (0..2)
@@ -635,7 +635,7 @@ fn zip_encoder_reuse_is_private_and_retains_no_output() {
 
 /// Compression stays byte-identical during teardown, including an unavailable native cache.
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn zip_compression_survives_thread_local_teardown() {
     use std::sync::{
         Arc,
@@ -670,7 +670,7 @@ fn zip_compression_survives_thread_local_teardown() {
 
 /// Verify multiple writes retain their bytes and respect ZIP output block bounds.
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn zip_output_blocks_stay_bounded_across_writes() {
     let bytes = vec![42; (1 << 20) + 1];
     let mut output = ZipOutput::default();
@@ -743,7 +743,7 @@ fn prediction_matches_independent_serial_rows() {
                 }
             }
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         for threads in [1, 2, 4] {
             use rayon::prelude::*;
             let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
@@ -762,7 +762,7 @@ fn prediction_matches_independent_serial_rows() {
 }
 
 /// Verify RLE chunks use the caller's pool and propagate worker panics as errors.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn rle_chunks_use_the_callers_pool_and_report_panics() {
     let pool = rayon::ThreadPoolBuilder::new().num_threads(2).build().unwrap();

@@ -75,7 +75,7 @@ fn default_build_formats_all_symmetric() {
 
 #[test]
 fn avif_is_readable_only_with_the_decode_feature() {
-    assert_eq!(caps(Format::Avif).read, cfg!(all(feature = "avif-decode", not(target_arch = "wasm32"))));
+    assert_eq!(caps(Format::Avif).read, cfg!(all(feature = "avif-decode", not(all(target_arch = "wasm32", target_os = "unknown")))));
     assert_eq!(caps(Format::Avif).write, cfg!(feature = "avif"));
     let header = decode_as(Format::Avif, b"\0\0\0\x1cftypavif");
     if caps(Format::Avif).read {

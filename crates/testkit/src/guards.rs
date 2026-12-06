@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::path::Path;
 use std::rc::Rc;
 
@@ -1733,7 +1733,7 @@ where
 ///   `use` group, the line where the name's part of the group starts), once per line, in line order.
 /// * **What is skipped**: comments, string and character literals, other crates' `Instant` (`web_time::Instant`,
 ///   a `time` module that is not `std::time`), and items whose `cfg` attribute is false on `wasm32-unknown-unknown`
-///   (for example `#[cfg(not(target_arch = "wasm32"))]`, `#[cfg(all(unix, ...))]`, `#[cfg(target_os = "macos")]`,
+///   (for example `#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]`, `#[cfg(all(unix, ...))]`, `#[cfg(target_os = "macos")]`,
 ///   or `#![cfg(...)]` for the rest of a module). Such an attribute covers only its item: code before the
 ///   attribute or after the item on the same line is checked. A statement whose value holds a block, such as
 ///   `let n = match x { ... } as u64 + ...;`, is covered up to its `;`. `cfg(false)` is false and `cfg(true)`
@@ -2106,7 +2106,7 @@ where
 }
 
 /// Size limits for [`rust_sources_with_limits`]. An input over a limit is an error.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SourceLimits {
     /// The largest single file read, in bytes. Default 8 MiB.
@@ -2117,7 +2117,7 @@ pub struct SourceLimits {
     pub max_files: usize,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Default for SourceLimits {
     fn default() -> Self {
         Self { max_file_bytes: 8 << 20, max_total_bytes: 256 << 20, max_files: 50_000 }
@@ -2126,12 +2126,12 @@ impl Default for SourceLimits {
 
 /// The first line of a `CACHEDIR.TAG` file, which marks a folder of generated files
 /// (<https://bford.info/cachedir/>). Cargo writes one in each target folder.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const CACHEDIR_SIGNATURE: &[u8] = b"Signature: 8a477f597d28d172789f06886806bc55";
 
 /// Whether `dir` holds a `CACHEDIR.TAG` regular file that starts with [`CACHEDIR_SIGNATURE`]. A marker
 /// that is a symbolic link, a folder, a FIFO or another special file is not opened and does not count.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_cache_dir(dir: &Path) -> bool {
     use std::io::Read;
     let marker = dir.join("CACHEDIR.TAG");
@@ -2162,7 +2162,7 @@ fn is_cache_dir(dir: &Path) -> bool {
 /// * Symbolic links (and, on Windows, junctions) to files or folders, which are not followed.
 ///
 /// Results are sorted lexicographically by file path for deterministic behavior across platforms.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn rust_sources(dir: impl AsRef<Path>) -> std::io::Result<Vec<(String, String)>> {
     rust_sources_with_limits(dir, SourceLimits::default())
 }
@@ -2170,7 +2170,7 @@ pub fn rust_sources(dir: impl AsRef<Path>) -> std::io::Result<Vec<(String, Strin
 /// [`rust_sources`] with explicit size limits. A file over `max_file_bytes` returns an error of kind
 /// [`std::io::ErrorKind::FileTooLarge`]; more than `max_files` files or `max_total_bytes` bytes in all
 /// returns an error of kind [`std::io::ErrorKind::QuotaExceeded`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn rust_sources_with_limits(dir: impl AsRef<Path>, limits: SourceLimits) -> std::io::Result<Vec<(String, String)>> {
     use std::io::{Error, ErrorKind, Read};
 

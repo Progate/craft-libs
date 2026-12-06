@@ -1,7 +1,7 @@
 //! Node tests for the page part: a canned control channel that records what it is asked, and the
 //! `window.<app>` functions called the way a page calls them. No browser.
 
-#![cfg(target_arch = "wasm32")]
+#![cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

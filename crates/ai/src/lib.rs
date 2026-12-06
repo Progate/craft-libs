@@ -10,9 +10,9 @@ mod provider;
 mod registry;
 mod translate;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod fetch;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(feature = "local")]
 pub mod local;
 // `MachineCaps` is portable data the registry needs on every target; only
@@ -20,7 +20,7 @@ pub mod local;
 pub mod probe;
 
 pub use error::AiError;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use provider::OpenAiCompat;
 pub use provider::{GenOpts, Provider, ProviderInfo};
 pub use registry::{Arch, MODELS, ModelEntry, Quality, by_id, fits, suggest};

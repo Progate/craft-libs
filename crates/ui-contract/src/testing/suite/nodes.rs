@@ -84,11 +84,11 @@ pub(super) fn is_selected(fixture: &Fixture, node: NodeKey) -> bool {
 /// action) run on a fixed sample of the set: under the gate's sweep fraction, `craft_testkit::hostile::divisor` above
 /// 1. The nightly run sets no fraction and checks every member.
 fn samples_repeats() -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         craft_testkit::hostile::divisor() > 1
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         false
     }

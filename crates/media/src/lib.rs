@@ -25,7 +25,7 @@
 pub mod avi;
 #[cfg(feature = "bitstream")]
 pub mod bitstream;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod file;
 mod id;
 #[cfg(feature = "isobmff")]
@@ -42,7 +42,7 @@ pub mod source;
 #[cfg(feature = "vmd")]
 pub mod vmd;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use file::{FileReader, MAX_OPEN_FILES};
 
 pub use id::{CodecId, CodecParams, Container, PcmFormat, xiph_lace};

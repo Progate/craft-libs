@@ -85,13 +85,13 @@ pub(super) fn split_extra_samples(
 pub(super) fn zeroed(len: usize) -> Result<Vec<u8>, CodecError> {
     let mut v = Vec::new();
     v.try_reserve_exact(len).map_err(|_| CodecError::LimitExceeded(format!("cannot allocate {len} bytes for the image")))?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         // The capacity is already there: this only writes the zeros.
         v.par_extend(rayon::iter::repeat_n(0u8, len));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     v.resize(len, 0);
     Ok(v)
 }
@@ -103,12 +103,12 @@ pub(super) fn refill_zeroed(mut v: Vec<u8>, len: usize) -> Result<Vec<u8>, Codec
         return zeroed(len);
     }
     v.clear();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         v.par_extend(rayon::iter::repeat_n(0u8, len));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     v.resize(len, 0);
     Ok(v)
 }
@@ -130,7 +130,7 @@ impl std::ops::Add for Tally {
 /// Decodes the bands from `first` on into `data` (`band_bytes` each), in parallel on native
 /// targets (one decoder and scratch buffer per worker). `extra` receives samples that are not
 /// part of the colour image, `extra_band` bytes per band, when it is non-empty.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn decode_bands(
     p: &Prepared,
     b: &[u8],
@@ -168,7 +168,7 @@ pub(super) fn decode_bands(
 }
 
 /// Decodes the bands from `first` on into `data` (`band_bytes` each), one after the other.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn decode_bands(
     p: &Prepared,
     b: &[u8],

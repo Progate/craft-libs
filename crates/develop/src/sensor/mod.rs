@@ -17,7 +17,7 @@ pub use demosaic::{Method, demosaic};
 
 use crate::raster::resample::{Filter, resize};
 use crate::raster::{Rgb32f, par_rows};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use rayon::prelude::*;
 
 /// Checked product of input-derived dimensions, in u64 so it cannot wrap on 32-bit or 64-bit
@@ -237,9 +237,9 @@ fn scale_mosaic(n: &mut Normalized, method: Method, gains: [f32; 3]) -> bool {
     let largest_factor = gains.into_iter().map(|g| g.max(1.0 / g)).fold(1.0f32, f32::max);
     let limit = 1e30 / largest_factor;
     let fits = |v: &f32| v.abs() <= limit;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let safe = n.data.par_iter().all(fits);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let safe = n.data.iter().all(fits);
     if !safe {
         return false;
@@ -284,9 +284,9 @@ pub fn clip_mask(n: &Normalized, crop: Rect, method: Method, clip: f32) -> Optio
         return None;
     }
     let is_clipped = |v: &f32| *v >= clip;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let has_clip = n.data.par_iter().any(is_clipped);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let has_clip = n.data.iter().any(is_clipped);
     if !has_clip {
         return None;

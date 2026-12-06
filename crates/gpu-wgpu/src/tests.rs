@@ -125,7 +125,7 @@ fn shared_providers_run_against_a_real_device_through_the_same_seam_as_the_null_
 /// recovery. `Backing`/`DeviceBacking` are crate-private, so this test reaches `ctx.backing`
 /// directly to force the one cause it can trigger deterministically (`device.destroy()`) rather
 /// than waiting on a real driver reset.
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 #[test]
 fn device_destroy_surfaces_as_device_lost_and_stops_further_buffer_calls() {
     use craft_gpu::GpuFault;
@@ -314,7 +314,7 @@ fn free_buffer_is_a_harmless_no_op_when_repeated_or_given_an_unknown_handle() {
 /// outstanding, could never observe loss through it alone. `device_status` covers exactly that
 /// gap: it is checked here with no buffer call and no pending read at all after the device is
 /// destroyed.
-#[cfg(all(not(target_arch = "wasm32"), feature = "adapter-probe"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "adapter-probe"))]
 #[test]
 fn device_status_surfaces_loss_even_with_nothing_pending() {
     use craft_gpu::GpuFault;

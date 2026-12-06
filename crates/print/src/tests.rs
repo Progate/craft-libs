@@ -209,7 +209,7 @@ fn macos_offers_auto_select_where_the_driver_would_pick_its_default_tray() {
     assert_eq!(no_tray[0].choices, [("Plain".to_string(), "Plain".to_string())]);
 }
 
-#[cfg(all(unix, not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) mod lpstat_limits {
     use super::*;
     use craft_ui::testing::trial;

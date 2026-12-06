@@ -311,7 +311,7 @@ pub fn open_reader_within(
 
 /// Open a regular file through the shared pooled FileReader. Non-files (including FIFOs)
 /// are refused without a blocking open, using the same contract as other media readers.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn open_path(path: &Path, reader_openers: &[ReaderOpener], extra: &[Opener]) -> Result<SharedSource> {
     let file = craft_media::FileReader::open(path).map_err(|e| MediaError::Io(format!("{}: {e}", path.display())))?;
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
