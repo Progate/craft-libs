@@ -33,17 +33,17 @@
 
 // The links above name items of the `agents` and `ui` features; without them they have nothing to
 // point at, and the docs of the settings alone still build.
-#![cfg_attr(not(all(feature = "agents", feature = "ui", not(target_arch = "wasm32"))), allow(rustdoc::broken_intra_doc_links))]
+#![cfg_attr(not(all(feature = "agents", feature = "ui", not(all(target_arch = "wasm32", target_os = "unknown")))), allow(rustdoc::broken_intra_doc_links))]
 
 pub use craft_control::agents::{AgentSettings, WhenAppClosed, agents_allowed, folder};
 
-#[cfg(all(feature = "agents", feature = "ui", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", feature = "ui", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod link;
-#[cfg(all(feature = "agents", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use craft_control::agents::{
     AgentSwitch, CONNECTION_FILE, ConnectFn, Connection, Consent, ConsentFn, HeadlessFn, HeadlessFolders, LAUNCH_POLL, LAUNCH_TIMEOUT, LaunchFn,
     Live, LiveConfig, POLL, PROBE_TIMEOUT, Route, TOKEN_FILE, Window, find_window, launcher, launcher_allows, mcp_flag, probe, read_connection,
     remove_connection, remove_stale_connection, write_connection,
 };
-#[cfg(all(feature = "agents", feature = "ui", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "agents", feature = "ui", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use link::{AgentLink, AgentLinkStatus, LinkProblem, LinkUpdate, RETRY};

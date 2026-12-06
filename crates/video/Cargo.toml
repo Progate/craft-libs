@@ -95,7 +95,7 @@ craft-jpeg = { workspace = true, optional = true }
 thiserror = { workspace = true }
 rayon = { workspace = true, optional = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 rav1e = { version = "0.8", default-features = false, optional = true }
 
 [dev-dependencies]

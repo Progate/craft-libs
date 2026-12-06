@@ -554,7 +554,7 @@ fn encode_rle(decoded: &[u8], layout: &PlaneLayout) -> Result<Vec<u8>> {
     }
     let rb = layout.row_bytes();
     let cs = layout.count_size();
-    let threads = if cfg!(target_arch = "wasm32") { 1 } else { std::thread::available_parallelism().map_or(1, |v| v.get()).clamp(1, 32) };
+    let threads = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 1 } else { std::thread::available_parallelism().map_or(1, |v| v.get()).clamp(1, 32) };
     let step = rows.div_ceil(threads).max(1);
     let ranges: Vec<_> = (0..rows).step_by(step).map(|start| start..start.saturating_add(step).min(rows)).collect();
     // Scan packets once. Each worker owns its count table and payload; joining copies each
@@ -562,7 +562,7 @@ fn encode_rle(decoded: &[u8], layout: &PlaneLayout) -> Result<Vec<u8>> {
     let mut chunks: Vec<_> = map_chunks(threads, ranges.clone(), |range| -> Result<Vec<u8>> {
         let table = range.len().checked_mul(cs).ok_or(PsdError::LimitExceeded("RLE table overflow"))?;
         let hint =
-            if cfg!(target_arch = "wasm32") { table } else { table.saturating_add(range.len().saturating_mul(rb.saturating_add(rb.div_ceil(128)))) };
+            if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { table } else { table.saturating_add(range.len().saturating_mul(rb.saturating_add(rb.div_ceil(128)))) };
         encode_rle_chunk(decoded, layout, range, hint)
     })?
     .into_iter()
@@ -617,25 +617,25 @@ fn map_chunks<T: Send, R: Send>(threads: usize, items: Vec<T>, f: impl Fn(T) -> 
     if threads == 1 {
         return Ok(items.into_iter().map(f).collect());
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| items.into_par_iter().map(&f).collect()))
             .map_err(|_| PsdError::LimitExceeded("an RLE worker panicked"))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     Ok(items.into_iter().map(f).collect())
 }
 
 /// zlib-compresses `data` at the default level.
 pub fn zip_compress(data: &[u8]) -> Vec<u8> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let mut e = zip_encoder();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
     // The in-memory output always accepts the complete write.
     let _ = e.write_all(data);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if e.try_finish().is_err() {
             return Vec::new();
@@ -645,13 +645,13 @@ pub fn zip_compress(data: &[u8]) -> Vec<u8> {
         let _ = ZIP_ENCODER.try_with(|slot| slot.set(Some(e)));
         output.into_vec()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         e.finish().unwrap_or_default()
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 thread_local! {
     /// One finished codec per thread; encoded output moves out before it is retained.
     static ZIP_ENCODER: std::cell::Cell<Option<flate2::write::ZlibEncoder<ZipOutput>>> = const { std::cell::Cell::new(None) };
@@ -659,7 +659,7 @@ thread_local! {
 
 /// Reset a thread's finished encoder without reallocating its fixed-size working buffers.
 /// Nested calls and thread teardown can use a fresh encoder without accessing a busy slot.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn zip_encoder() -> flate2::write::ZlibEncoder<ZipOutput> {
     if let Some(mut encoder) = ZIP_ENCODER.try_with(std::cell::Cell::take).ok().flatten()
         && encoder.reset(ZipOutput::default()).is_ok()
@@ -670,14 +670,14 @@ fn zip_encoder() -> flate2::write::ZlibEncoder<ZipOutput> {
 }
 
 /// Bounded native output blocks avoid reallocating large ZIP buffers as they grow.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Default)]
 struct ZipOutput {
     blocks: Vec<Vec<u8>>,
     current: Vec<u8>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl std::io::Write for ZipOutput {
     /// Accept all input bytes into bounded output blocks without reserving raw image size.
     fn write(&mut self, mut bytes: &[u8]) -> std::io::Result<usize> {
@@ -703,7 +703,7 @@ impl std::io::Write for ZipOutput {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl ZipOutput {
     /// Join encoded ZIP blocks into one vector sized to the compressed payload.
     fn into_vec(mut self) -> Vec<u8> {
@@ -903,7 +903,7 @@ pub fn predict(buf: &mut [u8], layout: &PlaneLayout) -> Result<()> {
     if rb == 0 {
         return Ok(());
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if buf.len() >= 1 << 20 && matches!(layout.depth, 1 | 8 | 16 | 32) {
         use rayon::prelude::*;
         let threads = rayon::current_num_threads().min(32);

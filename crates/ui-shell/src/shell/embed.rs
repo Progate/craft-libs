@@ -7,7 +7,7 @@
 //! [`crate::runtime::keys::with_window_intents`], last in the app's UI.
 
 use crate::fonts::{Stack, UiFonts};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::runtime::egui::memory;
 use crate::runtime::frame::{FrameInput, FrameOutput, set_input, take_output};
 use crate::runtime::windows;
@@ -58,7 +58,7 @@ pub fn logic(ctx: &Context, close_requested: impl FnOnce() -> CloseDecision) {
 /// window (`window`, eframe's `Frame`) where the runtime drives it (Windows), and fits the root window to its monitor
 /// once the monitor is known. Native only: in the browser the page owns the canvas's size and there is no native
 /// window.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn before_ui(ctx: &Context, window: &impl raw_window_handle::HasWindowHandle) {
     #[cfg(windows)]
     windows::route_root(ctx, || craft_window::native::NativeWindow::of_handle(window));
@@ -68,12 +68,12 @@ pub fn before_ui(ctx: &Context, window: &impl raw_window_handle::HasWindowHandle
 }
 
 /// Whether the fit has run for this context.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Default)]
 struct Fitted(bool);
 
 /// Runs [`fit_first`] from the first passes until its monitor is known, then never again for this context.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn fit_once(ctx: &Context) {
     if memory::with::<Fitted, _>(ctx, |fitted| fitted.0) {
         return;
@@ -87,7 +87,7 @@ fn fit_once(ctx: &Context) {
 /// opens maximized on a small display). Never on macOS, which keeps new windows inside the screen's visible frame
 /// itself, and never for a window that is already maximized or in full screen. Returns whether the monitor was
 /// known, which is when the fit has run.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn fit_first(ctx: &Context) -> bool {
     use crate::runtime::windows::{WindowAction, WindowHost};
     use craft_host::target::{Os, WindowState};
@@ -109,7 +109,7 @@ fn fit_first(ctx: &Context) -> bool {
 }
 
 /// Lists the root window's distinct monitors through an opt-in window system.
-#[cfg(all(feature = "app", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "app", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub fn listed_monitors(cc: &eframe::CreationContext<'_>) -> std::sync::Arc<dyn craft_window::system::WindowSystem> {
     use craft_behavior::{Monitor, MonitorKey};
     use craft_window::system::{HeldButtons, SystemWindows, WindowSystem};

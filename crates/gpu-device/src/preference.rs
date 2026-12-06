@@ -332,7 +332,7 @@ mod tests {
         // picked by name, it is what was asked for
         let named = Preference::Adapter(AdapterKey::of(&llvmpipe[0]));
         assert_eq!(select(&llvmpipe, &named), Some(Selection { index: 0, notices: vec![] }));
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             assert!(asked_for(&named, &llvmpipe[0]) && asked_for(&Preference::Software, &llvmpipe[0]));
             assert!(!asked_for(&Preference::Auto, &llvmpipe[0]) && !asked_for(&Preference::Software, &adapters[1]));

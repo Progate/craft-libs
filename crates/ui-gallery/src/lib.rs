@@ -53,11 +53,11 @@ fn crates() -> Vec<(&'static str, Registered)> {
     #[cfg(feature = "timeline")]
     crates.push(("craft-timeline", craft_timeline::testing::register));
     // These do not build for the web, so their stories are in the native gallery only.
-    #[cfg(all(feature = "dialogs", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "dialogs", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     crates.push(("craft-dialogs", craft_dialogs::testing::register));
-    #[cfg(all(feature = "font-manager", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "font-manager", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     crates.push(("craft-font-manager", craft_font_manager::testing::register));
-    #[cfg(all(feature = "update", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "update", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     crates.push(("craft-update", craft_update::testing::register));
     crates
 }

@@ -2,7 +2,7 @@
 fn mac() {}
 
 fn f(ctx: &Context) {
-    if cfg!(target_arch = "wasm32") {}
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {}
     ctx.copy_text(text);
     ctx.open_url(url);
 }

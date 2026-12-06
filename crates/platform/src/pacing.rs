@@ -33,14 +33,14 @@ pub enum WindowVisibility {
 
 /// A frame-rate cap for presenting without vsync: waiting out the rest of a short minimum
 /// interval adds at most that interval of input age, far less than a vsync queue.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug)]
 pub struct FrameCap {
     min: Duration,
     next: Option<std::time::Instant>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl FrameCap {
     /// At most `max_fps` frames per second (0 counts as 1). CadCraft caps at 240 when it presents
     /// without vsync (`apps/cadcraft/src/main.rs:342`).

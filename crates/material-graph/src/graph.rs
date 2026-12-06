@@ -5470,9 +5470,9 @@ mod grey_tests {
 
     impl Sweep {
         fn new(total: usize, per_div: usize) -> Sweep {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             let div = craft_testkit::hostile::divisor();
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let div = 1;
             Sweep { stride: if div == 1 { 1 } else { per_div * div - 1 }, total, seen: 0, visited: 0 }
         }

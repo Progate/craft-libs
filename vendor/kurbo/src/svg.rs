@@ -625,7 +625,7 @@ mod tests {
     use rand::prelude::*;
     // Suppress the unused_crate_dependencies lint for getrandom.
     #[cfg(all(
-        target_arch = "wasm32",
+        all(target_arch = "wasm32", target_os = "unknown"),
         target_vendor = "unknown",
         target_os = "unknown"
     ))]

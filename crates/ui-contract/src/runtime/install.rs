@@ -192,7 +192,7 @@ impl std::error::Error for InstallError {}
 /// has the EyeDropper, so `Caps::SCREEN_CAPTURE` is read here, once for every app. Native capabilities are the
 /// build's own (`Caps::native`).
 fn with_browser_caps(shell: ShellInfo) -> ShellInfo {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let mut shell = shell;
         if craft_platform::screen::available() {
@@ -200,7 +200,7 @@ fn with_browser_caps(shell: ShellInfo) -> ShellInfo {
         }
         shell
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     shell
 }
 

@@ -6,23 +6,23 @@ pub(crate) use craft_color::{linear_to_srgb, srgb_to_linear};
 /// Applies `f(y, row)` to each `w * ch`-wide row (in parallel on native targets).
 pub(crate) fn par_rows<T: Send + Sync>(buf: &mut [T], w: usize, ch: usize, f: impl Fn(usize, &mut [T]) + Sync + Send) {
     let stride = (w * ch).max(1);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         buf.par_chunks_mut(stride).enumerate().for_each(|(y, row)| f(y, row));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     buf.chunks_mut(stride).enumerate().for_each(|(y, row)| f(y, row));
 }
 
 /// Maps `f` over `0..n` (in parallel on native targets), keeping order.
 pub(crate) fn par_map<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync + Send) -> Vec<T> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         (0..n).into_par_iter().map(f).collect()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     (0..n).map(f).collect()
 }
 

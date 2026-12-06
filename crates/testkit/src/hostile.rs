@@ -18,25 +18,25 @@
 
 use std::fmt::Write as _;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::deadline::{DeadlineLimit, Resolved, resolve};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::any::Any;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::ffi::OsString;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::fmt;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::panic::{AssertUnwindSafe, catch_unwind};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::thread;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time::{Duration, Instant};
 
 /// The name of the thread [`hammer`] runs its cases on.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const WORKER_NAME: &str = "craft-testkit hostile";
 
 /// The variable that multiplies a `HammerConfig`'s rounds unless
@@ -51,7 +51,7 @@ pub const DIVISOR_VARIABLE: &str = "CRAFT_HOSTILE_DIVISOR";
 
 /// The default limit for one case of [`hammer`]. The limit's variable, `CRAFT_TEST_TIMEOUT_SECS`
 /// unless [`HammerConfig::with_timeout`] names another, replaces it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The most cases one `hammer` call runs: the unmodified seed, its truncations and the rounds
@@ -203,7 +203,7 @@ impl ExactSizeIterator for Mutations<'_> {}
 ///     .with_timeout(craft_testkit::DeadlineLimit::new(Duration::from_secs(5)).with_variable("FILMCRAFT_HOSTILE_TIMEOUT_SECS"));
 /// assert_eq!(config.multiplier_variable(), "CRAFT_MEDIA_HOSTILE_MULT");
 /// ```
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HammerConfig<'a> {
     label: &'a str,
@@ -212,7 +212,7 @@ pub struct HammerConfig<'a> {
     timeout: DeadlineLimit<'a>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl<'a> HammerConfig<'a> {
     /// `iterations` rounds of mutations under `label`, multiplied by [`DEFAULT_MULTIPLIER_VARIABLE`],
     /// with a limit of [`DEFAULT_TIMEOUT`] for each case.
@@ -276,7 +276,7 @@ impl<'a> HammerConfig<'a> {
 }
 
 /// Why a [`hammer`] call cannot run.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HammerError {
     /// The multiplier variable's name is empty or holds `=` or a NUL character.
@@ -314,7 +314,7 @@ pub enum HammerError {
     },
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl fmt::Display for HammerError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -329,11 +329,11 @@ impl fmt::Display for HammerError {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl std::error::Error for HammerError {}
 
 /// Parses a whole number above zero, written as decimal digits only.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn parse_multiplier(value: &str) -> Result<usize, &'static str> {
     if value.is_empty() {
         return Err("is empty");
@@ -359,7 +359,7 @@ fn parse_multiplier(value: &str) -> Result<usize, &'static str> {
 /// assert!(!positions.is_empty());
 /// ```
 // Failing the calling test is what this function is for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[allow(clippy::panic)]
 #[track_caller]
 pub fn divisor() -> usize {
@@ -370,7 +370,7 @@ pub fn divisor() -> usize {
 }
 
 /// [`divisor`] with the variable lookup passed in.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn divisor_with(lookup: impl FnOnce(&str) -> Option<OsString>) -> Result<usize, HammerError> {
     let Some(raw) = lookup(DIVISOR_VARIABLE) else { return Ok(1) };
     let variable = DIVISOR_VARIABLE.to_owned();
@@ -379,7 +379,7 @@ fn divisor_with(lookup: impl FnOnce(&str) -> Option<OsString>) -> Result<usize, 
 }
 
 /// Reads the variable `name` from the process environment.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_variable(name: &str) -> Option<OsString> {
     std::env::var_os(name)
 }
@@ -409,7 +409,7 @@ fn read_variable(name: &str) -> Option<OsString> {
 /// });
 /// ```
 // Failing the calling test is what this function is for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[allow(clippy::panic)]
 #[track_caller]
 pub fn hammer<F>(config: &HammerConfig<'_>, seed: &[u8], parse: F)
@@ -422,7 +422,7 @@ where
 }
 
 /// [`hammer`] with the variable lookup passed in, returning the failure's message.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn hammer_with<F>(config: &HammerConfig<'_>, seed: &[u8], parse: F, lookup: impl Fn(&str) -> Option<OsString>) -> Result<(), String>
 where
     F: Fn(&[u8]) + Send + Sync + 'static,
@@ -442,24 +442,24 @@ where
 }
 
 /// Waits on `signal` for at most `wait`, or less when the wait wakes early.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn wait_for_worker<'g>(signal: &Condvar, state: MutexGuard<'g, Progress>, wait: Duration) -> MutexGuard<'g, Progress> {
     signal.wait_timeout(state, wait).unwrap_or_else(PoisonError::into_inner).0
 }
 
 /// A clock that returns the time since a [`hammer`] call started.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type Clock = Arc<dyn Fn() -> Duration + Send + Sync>;
 
 /// The limit for each case, and how failures describe it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Debug)]
 struct Limit {
     limit: Duration,
     text: String,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl From<Resolved<'_>> for Limit {
     fn from(resolved: Resolved<'_>) -> Self {
         Self { limit: resolved.limit, text: resolved.to_string() }
@@ -467,7 +467,7 @@ impl From<Resolved<'_>> for Limit {
 }
 
 /// The case the worker is running, shared with the calling thread that watches it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Progress {
     /// The case's description: `the unmodified seed`, `truncation to N` or the mutation's edits.
     case: String,
@@ -482,13 +482,13 @@ struct Progress {
 }
 
 /// [`Progress`] under a lock, with a signal for when a case starts and when the worker stops.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Watch {
     state: Mutex<Progress>,
     changed: Condvar,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Watch {
     fn lock(&self) -> MutexGuard<'_, Progress> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
@@ -497,13 +497,13 @@ impl Watch {
 
 /// Hands the worker's outcome to the calling thread when the worker stops, including when it
 /// unwinds outside a case.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Report {
     watch: Arc<Watch>,
     outcome: Result<(), String>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for Report {
     fn drop(&mut self) {
         let mut state = self.watch.lock();
@@ -515,7 +515,7 @@ impl Drop for Report {
 /// Starts the worker that runs every case, then waits for it, failing when a case is still running
 /// once the limit has passed since it started. `wait` waits on the watch's signal for at most the
 /// given time.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[allow(clippy::too_many_arguments)]
 fn run_cases<F, W>(label: String, limit: Limit, seed: Arc<[u8]>, rounds: usize, divisor: usize, parse: F, clock: Clock, wait: W) -> Result<(), String>
 where
@@ -551,7 +551,7 @@ where
 
 /// Runs the unmodified seed, every `divisor`-th truncation and its mutations in order, stopping at
 /// the first failure.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn run_all<F: Fn(&[u8])>(watch: &Watch, clock: &Clock, label: &str, seed: &[u8], rounds: usize, divisor: usize, parse: &F) -> Result<(), String> {
     for n in std::iter::once(seed.len()).chain((0..seed.len()).step_by(divisor)) {
         let case = if n == seed.len() { "the unmodified seed".to_owned() } else { format!("truncation to {n}") };
@@ -565,7 +565,7 @@ fn run_all<F: Fn(&[u8])>(watch: &Watch, clock: &Clock, label: &str, seed: &[u8],
 
 /// Runs one case, recording it in `watch` while it runs, and returns the failure's message when it
 /// panics. How long the case took does not change its result.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn run_one<F: Fn(&[u8])>(watch: &Watch, clock: &Clock, label: &str, case: String, data: &[u8], parse: &F) -> Result<(), String> {
     let started = clock();
     {
@@ -584,7 +584,7 @@ fn run_one<F: Fn(&[u8])>(watch: &Watch, clock: &Clock, label: &str, case: String
 }
 
 /// The text of a panic payload.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn panic_text(payload: &(dyn Any + Send)) -> String {
     payload
         .downcast_ref::<String>()
@@ -594,7 +594,7 @@ fn panic_text(payload: &(dyn Any + Send)) -> String {
 }
 
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod tests {
     use super::*;
     use std::collections::BTreeMap;

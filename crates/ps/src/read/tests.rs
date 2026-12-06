@@ -770,7 +770,7 @@ fn work_in_proportion_to_operands_counts_against_the_limits() {
 #[test]
 fn the_web_gets_smaller_default_limits() {
     let l = Limits::default();
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         assert!(l.memory <= 256 << 20 && l.steps <= 20_000_000);
     } else {
         assert!(l.memory <= 1 << 30 && l.steps <= 50_000_000);

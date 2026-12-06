@@ -434,7 +434,7 @@ pub(crate) mod binding_tests {
         with_state(ctx, std::ptr::from_ref)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[trial]
     fn worker_repaints_leave_the_ui_threads_pass_state_owned_by_its_pass() {
         use crate::runtime::egui::memory::Service;

@@ -43,8 +43,8 @@ mod page_trees {
         assert_eq!(page.user_unit(), user_unit);
     }
 
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
     fn cyclic_page_trees_keep_valid_sibling_order_and_deduplicate_leaves() {
         let pdf = craft_pdf::open_slice(
             &assemble(&[

@@ -51,7 +51,7 @@ craft-timeline = { workspace = true, features = ["suite", "xml", "otio"] }
 # nothing else reads; egui's emoji fallback is epaint's own feature of the same name, not this one.
 epaint_default_fonts = { version = "0.37", features = ["monochrome_emoji_fonts"] }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 craft-dialogs = { workspace = true, features = ["suite"] }
 craft-font-manager = { workspace = true, features = ["suite"] }
 craft-update = { workspace = true, features = ["suite"] }

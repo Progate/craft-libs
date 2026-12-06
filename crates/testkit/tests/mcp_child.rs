@@ -4,14 +4,14 @@
 //! do. `main` runs each test whose name contains every argument that does not start with `-`, and
 //! `--list` lists them. On `wasm32`, where the `mcp` module is not built, `main` does nothing.
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[path = "mcp_child/child.rs"]
 mod child;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn main() -> std::process::ExitCode {
     child::run()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn main() {}

@@ -9,9 +9,9 @@ use crate::{CmsError, Intent, check_len, invalid_arg};
 /// Default ΔE76 threshold above which a colour counts as out of gamut.
 pub const DEFAULT_THRESHOLD: f32 = 4.0;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const PAR_MIN_PIXELS: usize = 16 * 1024;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const PAR_CHUNK_PIXELS: usize = 16 * 1024;
 
 /// Precomputed out-of-gamut test for colours of `src` against `proof`.
@@ -114,7 +114,7 @@ impl GamutCheck {
             }
             count
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if n >= PAR_MIN_PIXELS {
             use rayon::prelude::*;
             return Ok(px.par_chunks(PAR_CHUNK_PIXELS).zip(mask.par_chunks_mut(PAR_CHUNK_PIXELS)).map(|(p, m)| run(p, m)).sum());

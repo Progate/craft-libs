@@ -15,7 +15,7 @@ use craft_i18n::{I18n, Lang, Words};
 pub use files::{
     FileError, FileFilter, Files, NoPickFiles, PendingPick, PickAnswer, PickId, PickKind, PickRequest, Picked, ScriptedFiles, WriteIntent,
 };
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use services::ThreadJobs;
 pub use services::{AppInfo, Commands, InlineJobs, Jobs, ManualJobs, MemorySections, NoCommands, Section, SectionStore, Wake};
 #[cfg(feature = "ui")]
@@ -228,13 +228,13 @@ impl HostBuilder {
 /// host is installed: [`ThreadJobs`] on native targets. On wasm32 it is [`InlineJobs`]; a [`queue::JobQueue`] there
 /// has no lanes (`QueueOptions::default_lanes` is 0), so its owner runs one job per pass with `run_inline` and no
 /// job runs inside the call that queued it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn default_jobs() -> Arc<dyn Jobs> {
     Arc::new(ThreadJobs)
 }
 
 /// The jobs a host runs when its builder sets none; see the native definition.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn default_jobs() -> Arc<dyn Jobs> {
     Arc::new(InlineJobs)
 }
@@ -351,7 +351,7 @@ mod tests {
         assert_eq!(files.write(missing, b"ok", WriteIntent::SaveAs), Ok(false));
         assert!(files.exists(missing), "an accepted write exists afterwards");
 
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let dir = std::env::temp_dir().join(format!("craft-host-exists-{}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
