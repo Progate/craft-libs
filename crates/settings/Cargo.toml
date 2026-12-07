@@ -25,18 +25,18 @@ toml = { version = "1.1", default-features = false, features = ["std", "parse", 
 toml_edit = { version = "0.25", features = ["serde"] }
 web-time = "1.1"
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 dirs = "7"
 
 # `LocalStorageFiles`: the browser's localStorage.
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 web-sys = { version = "0.3", features = ["Storage", "Window"] }
 
 [dev-dependencies]
 craft-settings = { path = ".", features = ["testing"] }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dev-dependencies]
 tempfile = "3"
 
-[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
 wasm-bindgen-test = "0.3"

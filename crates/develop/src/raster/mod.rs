@@ -21,12 +21,12 @@ pub fn par_rows<T: Send>(data: &mut [T], row_len: usize, f: impl Fn(usize, &mut 
     if row_len == 0 {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         data.par_chunks_mut(row_len).enumerate().for_each(|(y, row)| f(y, row));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         data.chunks_mut(row_len).enumerate().for_each(|(y, row)| f(y, row));
     }
@@ -35,11 +35,11 @@ pub fn par_rows<T: Send>(data: &mut [T], row_len: usize, f: impl Fn(usize, &mut 
 /// Run `a` and `b` potentially in parallel (sequentially on wasm32). For
 /// independent passes that each scale poorly on their own (small images, short rows).
 pub fn par_join<A: Send, B: Send>(a: impl FnOnce() -> A + Send, b: impl FnOnce() -> B + Send) -> (A, B) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         rayon::join(a, b)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         (a(), b())
     }

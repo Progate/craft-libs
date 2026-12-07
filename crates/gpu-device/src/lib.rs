@@ -37,7 +37,7 @@ pub use adapter::{Candidate, choose, intel_gen9_to_gen11, native_descriptor, nat
 pub use caps::{Capabilities, Vendor, device_caps};
 pub use health::{DeviceHealth, Fault, OUT_OF_MEMORY, WaitOutcome};
 pub use open::{OpenError, Opened, Request, list_async, open_async, pick};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use open::{list, open};
 pub use preference::{AdapterKey, Notice, Preference, Selection, backend_name, ranked, select};
 pub use recovery::{Recovery, RecoveryPolicy, RecoveryStep};

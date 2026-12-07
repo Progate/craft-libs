@@ -13,7 +13,7 @@ resolver = "3"
 [dependencies]
 craft-pdf = { path = "..", default-features = false, features = ["read"] }
 
-[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
 wasm-bindgen-test = "=0.3.79"
 
 [patch.crates-io]

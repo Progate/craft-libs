@@ -12,7 +12,7 @@ workspace = true
 [dependencies]
 craft-gpu = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 # Chooses and opens the device, and watches it for a loss (`adapter-probe`).
 craft-gpu-device = { workspace = true, optional = true }
 pollster = { workspace = true, optional = true }
@@ -34,6 +34,6 @@ pollster = { workspace = true }
 # requirement 2. Dev-only: no cycle (craft-gpu-providers never depends on craft-gpu-wgpu).
 craft-gpu-providers = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dev-dependencies]
 # The noop backend opens devices without a GPU in the tests.
 wgpu = { workspace = true, features = ["noop"] }

@@ -7,9 +7,9 @@ struct TempDir(PathBuf);
 impl TempDir {
     fn new(tag: &str) -> Self {
         static N: AtomicU64 = AtomicU64::new(0);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let pid = std::process::id();
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let pid = 0;
         let d = std::env::temp_dir().join(format!("craft-atomic-{tag}-{pid}-{}", N.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&d);
@@ -260,7 +260,7 @@ fn temp_name_cuts_at_a_character_boundary() {
     assert!(name.starts_with(&format!(".{}.", "a".repeat(TEMP_STEM_BYTES - 1))));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn saves_a_long_non_latin_name() {
     let d = TempDir::new("long-name");
@@ -605,14 +605,14 @@ fn hidden_and_system_attributes_are_kept() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[test]
 fn wasm_atomic_write_returns_unsupported() {
     let err = atomic_write(Path::new("dummy.craft"), b"data").unwrap_err();
     assert_eq!(err.kind(), io::ErrorKind::Unsupported);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[test]
 fn wasm_sweep_temp_files_returns_unsupported() {
     let err = sweep_temp_files(Path::new("scenes"), std::time::Duration::ZERO).unwrap_err();
@@ -620,7 +620,7 @@ fn wasm_sweep_temp_files_returns_unsupported() {
 }
 
 /// Writes the file `name` in `dir` and dates its modification time `age` in the past.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn leftover(dir: &Path, name: &str, age: std::time::Duration) -> io::Result<PathBuf> {
     let p = dir.join(name);
     std::fs::write(&p, b"interrupted save")?;
@@ -628,7 +628,7 @@ fn leftover(dir: &Path, name: &str, age: std::time::Duration) -> io::Result<Path
     Ok(p)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sweep_removes_only_old_staging_files() -> io::Result<()> {
     let d = TempDir::new("sweep_old");
@@ -646,7 +646,7 @@ fn sweep_removes_only_old_staging_files() -> io::Result<()> {
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sweep_keeps_files_it_did_not_name_and_folders() -> io::Result<()> {
     let d = TempDir::new("sweep_lookalike");
@@ -680,7 +680,7 @@ fn sweep_keeps_files_it_did_not_name_and_folders() -> io::Result<()> {
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sweep_of_a_missing_folder_is_an_error() {
     let d = TempDir::new("sweep_missing");

@@ -4,7 +4,7 @@
 use crate::viewer::GallerySettings;
 use web_time::Instant;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod store {
     use super::{GallerySettings, Instant};
     use craft_settings::{LoadReport, Location, SaveStatus, SettingsStore, Source};
@@ -86,7 +86,7 @@ mod store {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod store {
     use super::{GallerySettings, Instant};
 

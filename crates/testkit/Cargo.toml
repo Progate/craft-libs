@@ -44,7 +44,7 @@ proptest = { workspace = true, optional = true }
 png = { version = "0.18", optional = true }
 sha2 = { version = "0.10", default-features = false, features = ["std"], optional = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 log = { workspace = true, optional = true }
 skrifa = { workspace = true, optional = true }
 tempfile = "3.20"

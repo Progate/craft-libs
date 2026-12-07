@@ -58,7 +58,7 @@ pub enum Runtime {
 impl Runtime {
     /// The runtime this build runs in.
     pub const fn current() -> Runtime {
-        if cfg!(target_arch = "wasm32") { Runtime::Web } else { Runtime::Native }
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Runtime::Web } else { Runtime::Native }
     }
 }
 

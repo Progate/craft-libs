@@ -81,8 +81,8 @@ mod device {
     /// A text object's glyph outlines are accumulated into a clip at `ET`. When no glyph is
     /// shown, or all shown glyphs have no outline (such as a space), no clipping occurs
     /// (ISO 32000-1:2008, 9.3.6).
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn outline_less_glyphs_leave_the_clip_unchanged() {
         // A space contributes no glyph outline, so it leaves the clip unchanged in every clipping mode.
         for mode in 4..=7 {
@@ -115,8 +115,8 @@ mod device {
     }
 
     /// A text object's clip uses every glyph's transform at the show, across inner `q/Q`.
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn pending_text_clip_survives_q_and_uses_each_glyph_transform() {
         let begin = "BT 7 Tr /F1 12 Tf 4 4 Td";
         let expected = clips_of(&format!("{begin} (H) Tj 16 0 Td (H) Tj ET"));
@@ -131,16 +131,16 @@ mod device {
     }
 
     /// Once `ET` consumes a text clip, a saved graphics state cannot bring it back.
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn consumed_text_clip_is_not_restored_at_q() {
         let clips = clips_of("BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj q ET Q ET");
         assert_eq!(clips.clips.len(), 1);
     }
 
     /// An unterminated text object on the page does not affect appearance drawing.
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn unfinished_page_text_clip_stays_out_of_annotation_appearance() {
         let appearance = Some("ET 1 0 0 rg 0 0 30 15 re f");
         let clean = clips_with_appearance("", appearance);
@@ -153,7 +153,7 @@ mod device {
 
 /// What the clip does to the page, rendered: the device test above shows the clip the interpreter
 /// sets, this shows the pixels it leaves (noted in review).
-#[cfg(all(feature = "raster", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raster", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod rendered {
     use craft_pdf::raster::{self, Options, RenderCache};
 
@@ -239,8 +239,8 @@ mod rectangles {
         shapes
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn a_closed_path_through_the_corners_out_of_order_is_not_a_rectangle() {
         // A bow tie: every point is a corner of the bounding box, but two sides are diagonals.
         let shapes = draw("0 0 0 RG 10 10 m 50 40 l 10 40 l 50 10 l h S");
@@ -327,8 +327,8 @@ mod image_limits {
         images
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn device_rgb_samples_arrive_as_written() {
         assert_eq!(draw(DecodeLimits::default()).0, [Some(((0..24).collect::<Vec<u8>>(), None))]);
         // An inverted `/Decode` inverts them.
@@ -336,16 +336,16 @@ mod image_limits {
         assert_eq!(draw_with(DecodeLimits::default(), &format!("{RGB} /Decode [1 0 1 0 1 0]")).rgb(), [Some(inverted)]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn a_color_key_mask_reads_device_rgb_samples() {
         // Pixels 0 (0, 1, 2) and 1 (3, 4, 5) have every sample in 0 to 5, so they are masked out.
         let images = draw_with(DecodeLimits::default(), &format!("{RGB} /Mask [0 5 0 5 0 5]"));
         assert_eq!(images.0, [Some(((0..24).collect::<Vec<u8>>(), Some(vec![0, 0, 255, 255, 255, 255, 255, 255])))]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn a_color_key_mask_of_an_emptied_gray_image_reads_its_padding() {
         // A 1-bit inverted gray image whose samples the byte limit leaves out: the missing samples
         // read as 0, white once inverted, and inside the key range, so every pixel is masked out.
@@ -354,15 +354,15 @@ mod image_limits {
         assert_eq!(images.0, [Some((vec![255; 24], Some(vec![0; 8])))]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn the_pixel_limit_comes_from_the_document() {
         assert_eq!(draw(DecodeLimits::default().with_max_image_pixels(7)).0, [None], "8 pixels are past a limit of 7");
         assert_eq!(draw(DecodeLimits::default().with_max_image_pixels(8)).rgb(), [Some((0..24).collect::<Vec<u8>>())]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn the_image_byte_limit_comes_from_the_document() {
         // The run-length filter stops at 10 bytes: one row is left, its last two samples zero.
         let cut: Vec<u8> = (0..10).chain([0, 0]).collect();
@@ -433,8 +433,8 @@ mod inline_images {
     /// Inline images with equal dictionaries and different samples get different keys: keyed by
     /// the dictionary alone, an importer that reuses an image by its key drew every same-size
     /// glyph bitmap of a Type 3 font with the first glyph's pixels (VectorCraft).
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn inline_images_with_equal_dictionaries_are_told_apart_by_their_samples() {
         for dict in ["/IM true /W 8 /H 8 /BPC 1", "/W 8 /H 8 /BPC 1 /CS /G"] {
             let k = keys(&format!("0 g {}{}{}", inline(dict, 10, VBAR), inline(dict, 30, HBAR), inline(dict, 50, VBAR)));
@@ -445,8 +445,8 @@ mod inline_images {
     }
 
     /// An image XObject keeps one key however often it is drawn, so it is still read once.
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn an_image_xobject_drawn_twice_keeps_one_key() {
         let k = keys("0 g q 10 0 0 10 10 10 cm /Im0 Do Q q 10 0 0 10 30 10 cm /Im0 Do Q");
         assert_eq!(k.len(), 2);

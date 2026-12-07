@@ -22,7 +22,7 @@ pub(crate) fn open_url(ctx: &Context, url: &str, new_tab: bool) {
     if !crate::runtime::measure::effect(ctx, "open_url") {
         return;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if new_tab {
         if let Err(error) = craft_platform::open::open_external(url) {
             log::warn!("could not open {url:?} in a new tab: {error}");
@@ -46,7 +46,7 @@ pub(crate) fn install_links(ctx: &Context, opener: Option<LinkOpener>) {
 /// is dropped without being opened. Without an opener, and in the browser, the requests stay in `output` for the
 /// integration.
 pub(crate) fn open_requested(ctx: &Context, output: &mut egui::FullOutput) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let Some(opener) = crate::runtime::pass_state::with::<InstalledLinks, _>(ctx, |links| links.0.clone()) else { return };
         output.platform_output.commands.retain(|command| {
@@ -59,12 +59,12 @@ pub(crate) fn open_requested(ctx: &Context, output: &mut egui::FullOutput) {
             false
         });
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (ctx, output);
 }
 
 /// Whether `url` has a scheme the link opener opens: `http`, `https` or `mailto`, in any letter case.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn openable(url: &str) -> bool {
     let Some((scheme, _)) = url.split_once(':') else { return false };
     ["http", "https", "mailto"].iter().any(|known| scheme.eq_ignore_ascii_case(known))

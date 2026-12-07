@@ -3,14 +3,14 @@
 //! data and take no heap.
 
 use std::sync::Arc;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use std::sync::LazyLock;
 
 use super::SEMIBOLD;
 use egui::{FontData, FontDefinitions, FontFamily, FontTweak};
 
 /// A font deflated by build.rs.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 macro_rules! deflated {
     ($name:literal) => {
         include_bytes!(concat!(env!("OUT_DIR"), "/egui_fonts/", $name, ".ttf.deflate"))
@@ -18,7 +18,7 @@ macro_rules! deflated {
 }
 
 /// A font copied uncompressed by build.rs.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 macro_rules! embedded {
     ($name:literal) => {
         include_bytes!(concat!(env!("OUT_DIR"), "/egui_fonts/", $name, ".ttf"))
@@ -26,7 +26,7 @@ macro_rules! embedded {
 }
 
 /// A face's bytes: the embedded slice on desktop, the inflated copy on the web.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 macro_rules! bytes {
     ($face:ident) => {
         $face
@@ -34,7 +34,7 @@ macro_rules! bytes {
 }
 
 /// A face's bytes: the embedded slice on desktop, the inflated copy on the web.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 macro_rules! bytes {
     ($face:ident) => {
         $face.as_slice()
@@ -44,42 +44,42 @@ macro_rules! bytes {
 /// The names of the suite's interface faces among the default faces.
 pub(super) const SUITE_FACES: [&str; 2] = ["Inter-Regular", "Inter-SemiBold"];
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static HACK: &[u8] = embedded!("Hack-Regular");
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static EGUI_ICONS: &[u8] = embedded!("egui-icons");
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static UBUNTU_LIGHT: &[u8] = embedded!("Ubuntu-Light");
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static NOTO_EMOJI: &[u8] = embedded!("NotoEmoji-Regular");
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static EMOJI_ICON_FONT: &[u8] = embedded!("emoji-icon-font");
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static INTER_REGULAR: &[u8] = embedded!("Inter-Regular");
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static INTER_SEMIBOLD: &[u8] = embedded!("Inter-SemiBold");
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 static HACK: LazyLock<Vec<u8>> = LazyLock::new(|| inflate(deflated!("Hack-Regular")));
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 static EGUI_ICONS: LazyLock<Vec<u8>> = LazyLock::new(|| inflate(deflated!("egui-icons")));
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 static UBUNTU_LIGHT: LazyLock<Vec<u8>> = LazyLock::new(|| inflate(deflated!("Ubuntu-Light")));
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 static NOTO_EMOJI: LazyLock<Vec<u8>> = LazyLock::new(|| inflate(deflated!("NotoEmoji-Regular")));
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 static EMOJI_ICON_FONT: LazyLock<Vec<u8>> = LazyLock::new(|| inflate(deflated!("emoji-icon-font")));
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 static INTER_REGULAR: LazyLock<Vec<u8>> = LazyLock::new(|| inflate(deflated!("Inter-Regular")));
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 static INTER_SEMIBOLD: LazyLock<Vec<u8>> = LazyLock::new(|| inflate(deflated!("Inter-SemiBold")));
 
 /// Inflated fonts are bounded (the largest is 0.42 MB), so corrupt data can't exhaust memory.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const MAX_INFLATED_BYTES: u64 = 16 << 20;
 
 /// Inflates a font. Data that doesn't inflate gives empty bytes (the font is left out), never a panic.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn inflate(deflated: &[u8]) -> Vec<u8> {
     use std::io::Read as _;
     let mut out = Vec::new();

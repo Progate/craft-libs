@@ -4,7 +4,7 @@
 
 use craft_behavior::Monitor;
 use std::sync::Mutex;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time::{Duration, Instant};
 
 /// The mouse buttons the OS reports down, with no egui types.
@@ -210,14 +210,14 @@ impl WindowSystem for SystemWindows {
 
 /// How long [`ListingWindows`] uses one listing of the monitors. Placement asks for the monitors several times a frame;
 /// a display that is added, removed, moved or rescaled shows up in the first listing after this.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub const RELIST_AFTER: Duration = Duration::from_secs(1);
 
 /// The platform's services of [`SystemWindows`], with the monitors from a listing the app supplies (winit's, for an
 /// eframe app), listed again once [`RELIST_AFTER`] has passed. On Windows each monitor gets the work area the taskbar
 /// leaves free. On macOS no monitors are listed while the displays have different scales: winit gives each display's
 /// position in that display's own scale, so the pixel areas of such displays overlap or leave gaps.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct ListingWindows {
     list: Box<dyn Fn() -> Option<Vec<Monitor>> + Send + Sync>,
     now: Box<dyn Fn() -> Instant + Send + Sync>,
@@ -225,7 +225,7 @@ pub struct ListingWindows {
 }
 
 /// The listing state of [`ListingWindows`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Default)]
 struct Listed {
     /// When the monitors were last listed, and the last listing that succeeded.
@@ -237,7 +237,7 @@ struct Listed {
     stored: u64,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl ListingWindows {
     /// Lists the monitors with `list`, which returns `None` when a listing fails (a display went away while it was
     /// listed, or the window is gone).
@@ -251,14 +251,14 @@ impl ListingWindows {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl std::fmt::Debug for ListingWindows {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ListingWindows").finish_non_exhaustive()
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl WindowSystem for ListingWindows {
     fn desktop_pointer(&self) -> Option<[f32; 2]> {
         SystemWindows.desktop_pointer()
@@ -323,7 +323,7 @@ impl WindowSystem for ListingWindows {
 
 /// `monitors` as placement reads them on the running platform: on Windows with each one's work area, on macOS none
 /// unless every display has the same scale. `None` when a display's area no longer matches the listing.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn for_placement(monitors: Vec<Monitor>) -> Option<Vec<Monitor>> {
     let monitors = if cfg!(target_os = "macos") { one_scale_only(monitors) } else { monitors };
     for_placement_with(monitors, cfg!(windows), monitor_areas_px)
@@ -333,7 +333,7 @@ fn for_placement(monitors: Vec<Monitor>) -> Option<Vec<Monitor>> {
 /// display that now shows that pixel; `None` when a display there has an area other than the listed one, since the
 /// displays changed after the listing. With `needs_areas` (Windows, where every display has a work area), a corner that
 /// no display shows also gives `None`; without it, such a monitor is kept without a work area.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn for_placement_with(monitors: Vec<Monitor>, needs_areas: bool, areas: impl Fn([i32; 2]) -> Option<(PixelArea, PixelArea)>) -> Option<Vec<Monitor>> {
     monitors
         .into_iter()
@@ -347,12 +347,12 @@ fn for_placement_with(monitors: Vec<Monitor>, needs_areas: bool, areas: impl Fn(
 }
 
 /// A pixel rectangle as its top-left corner and size.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type PixelArea = ([i32; 2], [u32; 2]);
 
 /// The area and the work area (the part the taskbar leaves free) of the monitor that shows the desktop pixel `pos_px`,
 /// in desktop pixels. Windows only, through `GetMonitorInfo`; `None` elsewhere, and where no monitor shows that pixel.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn monitor_areas_px(pos_px: [i32; 2]) -> Option<(PixelArea, PixelArea)> {
     #[cfg(windows)]
     {
@@ -370,14 +370,14 @@ fn monitor_areas_px(pos_px: [i32; 2]) -> Option<(PixelArea, PixelArea)> {
 }
 
 /// A display as Windows lists it: its `HMONITOR` value, its device name and its pixel rectangle.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub type Display = (isize, String, [i32; 2], [u32; 2]);
 
 /// Every display with its `HMONITOR` value, device name and pixel rectangle, through `EnumDisplayMonitors` and
 /// `GetMonitorInfo`. Windows only; `None` elsewhere, and when a display's information cannot be read because the
 /// display went away while it was listed. Unlike winit's monitor handles, a failed read returns `None` instead of
 /// panicking.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn displays_px() -> Option<Vec<Display>> {
     #[cfg(windows)]
     {
@@ -414,7 +414,7 @@ pub fn displays_px() -> Option<Vec<Display>> {
 /// The monitors for `handles`, each an `HMONITOR` value with its scale factor, with the name and rectangle `displays`
 /// gives for that value. `None` when a handle has no display in `displays`, since the displays changed between the two
 /// listings.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn monitors_of_displays(handles: impl IntoIterator<Item = (isize, f32)>, displays: &[Display]) -> Option<Vec<Monitor>> {
     handles
         .into_iter()
@@ -554,7 +554,7 @@ mod tests {
         assert_eq!(physical_buttons([false, false, false, false, true], false), HeldButtons::EXTRA2);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     mod listing {
         use super::super::{ListingWindows, RELIST_AFTER, WindowSystem, for_placement_with, from_edges, monitors_of_displays, one_scale_only};
         use craft_behavior::{Monitor, MonitorKey};

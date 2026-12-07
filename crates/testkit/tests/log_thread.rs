@@ -1,6 +1,6 @@
 //! Per-thread capture. Every test in this binary captures per thread, so the logger runs in that
 //! mode for the whole process.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};

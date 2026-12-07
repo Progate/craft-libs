@@ -15,10 +15,10 @@
 //! No egui: the app converts egui's dropped files into [`DroppedFile`]s itself.
 
 use std::collections::VecDeque;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -268,19 +268,19 @@ pub fn same_file(open: &Path, path: &Path, canonical: Option<&Path>) -> bool {
 }
 
 /// `path` with symlinks, `.` and `..` resolved; `None` when it can't be (a missing file, or wasm).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn resolve(path: &Path) -> Option<PathBuf> {
     std::fs::canonicalize(path).ok()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn resolve(_path: &Path) -> Option<PathBuf> {
     None
 }
 
 /// `path` made absolute against the working directory; unchanged when that fails (and on wasm).
 fn absolute(path: &Path) -> PathBuf {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Ok(a) = std::path::absolute(path) {
         return a;
     }
@@ -302,10 +302,10 @@ pub fn path_text(path: &Path, saving: bool) -> Result<String, String> {
 }
 
 /// Whether `reveal` can show a file on this platform.
-pub const CAN_REVEAL: bool = cfg!(not(target_arch = "wasm32"));
+pub const CAN_REVEAL: bool = cfg!(not(all(target_arch = "wasm32", target_os = "unknown")));
 
 /// Whether [`open_with`] can open a file in an application on this platform.
-pub const CAN_OPEN_WITH: bool = cfg!(not(target_arch = "wasm32"));
+pub const CAN_OPEN_WITH: bool = cfg!(not(all(target_arch = "wasm32", target_os = "unknown")));
 
 /// Shows `path` selected in the system file manager: `open -R` on macOS, Explorer's
 /// `/select,"<path>"` on Windows (raw arguments; a path containing `"` is refused), and on Linux
@@ -317,7 +317,7 @@ pub const CAN_OPEN_WITH: bool = cfg!(not(target_arch = "wasm32"));
 /// up to the D-Bus reply timeout (2 s) before the fallback runs, so call it from the host's
 /// `Jobs`, never from the UI thread.
 // pdfcraft: crates/ui-egui/src/menus/tab_context.rs:51 reveal, :77 reveal_process, :92 reveal_via
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn reveal(path: &Path) -> Result<(), String> {
     // Absolute paths also keep a file name starting with '-' from becoming an option.
     let path = std::path::absolute(path).map_err(|e| e.to_string())?;
@@ -330,7 +330,7 @@ pub fn reveal(path: &Path) -> Result<(), String> {
 
 /// The process that runs `program` with `args`. Windows: the arguments go on the command line as
 /// written, because Rust's own quoting of an argument with a space breaks Explorer's `/select,`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn reveal_process(program: &str, args: &[OsString]) -> Command {
     let mut command = Command::new(program);
     #[cfg(windows)]
@@ -345,7 +345,7 @@ fn reveal_process(program: &str, args: &[OsString]) -> Command {
     command
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn reveal_via(platform: &str, path: &Path, mut run: impl FnMut(&str, &[OsString]) -> Result<bool, String>) -> Result<(), String> {
     let (program, args) = reveal_command(platform, path)?;
     if run(program, &args).unwrap_or(false) {
@@ -361,7 +361,7 @@ fn reveal_via(platform: &str, path: &Path, mut run: impl FnMut(&str, &[OsString]
     Err(REVEAL_FAILED.english.into())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn reveal_command(platform: &str, path: &Path) -> Result<(&'static str, Vec<OsString>), String> {
     match platform {
         "windows" => {
@@ -405,7 +405,7 @@ fn reveal_command(platform: &str, path: &Path) -> Result<(&'static str, Vec<OsSt
 
 /// Opens `target` in a new browser tab with `window.open(target, "_blank", "noopener,noreferrer")`; a `null` return
 /// is success. The one web opener. Not on native targets (see the native `open_external`).
-#[cfg(all(target_arch = "wasm32", feature = "browser"))]
+#[cfg(all(all(target_arch = "wasm32", target_os = "unknown"), feature = "browser"))]
 pub fn open_external(target: &str) -> Result<(), String> {
     let window = web_sys::window().ok_or("There is no browser window to open the link in")?;
     // With `noopener` the browser hands back no window, so `None` is the usual success.
@@ -424,7 +424,7 @@ pub fn open_external(target: &str) -> Result<(), String> {
 /// rejects `--` and every other argument starting with `-`, so on Linux and FreeBSD the target is
 /// its only argument and a target that starts with `-` is refused with an error.
 // new: PdfCraft, LightCraft, VectorCraft and FilmCraft each shell out for this (N10.05)
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn open_external(target: &str) -> Result<(), String> {
     let mut command = open_command(std::env::consts::OS, target)?;
     command.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
@@ -438,7 +438,7 @@ pub fn open_external(target: &str) -> Result<(), String> {
 /// A missing `app` is [`ErrorKind::NotFound`](std::io::ErrorKind::NotFound), so a caller can fall back to its default
 /// editor; a path that is not an application ([`is_application`]) is `InvalidInput`, and nothing is started.
 // PLAN: the contract row sh.B2a says `Result<(), String>`; the app needs the `NotFound` kind, so the error is `io::Error`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn open_with(app: &Path, target: &Path) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind};
     if cfg!(windows) && target.as_os_str().as_encoded_bytes().contains(&b'"') {
@@ -485,7 +485,7 @@ fn launch(app: &Path, target: &Path) -> std::io::Result<()> {
 }
 
 /// The editor itself runs, so waiting would last until it closes.
-#[cfg(all(not(target_arch = "wasm32"), not(target_os = "macos")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), not(target_os = "macos")))]
 fn launch(app: &Path, target: &Path) -> std::io::Result<()> {
     Command::new(app).arg(target).spawn().map(|_| ())
 }
@@ -493,7 +493,7 @@ fn launch(app: &Path, target: &Path) -> std::io::Result<()> {
 /// Whether `path` names an application the platform can launch: an `.app` folder on macOS, an `.exe` file on
 /// Windows, an executable file elsewhere; `false` on wasm.
 pub fn is_application(path: &Path) -> bool {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return false;
     }
     let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
@@ -518,7 +518,7 @@ fn executable_file(path: &Path) -> bool {
 }
 
 /// The command that opens `target` on `platform` (a `std::env::consts::OS` value); see [`open_external`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn open_command(platform: &str, target: &str) -> Result<Command, String> {
     match platform {
         "macos" => {

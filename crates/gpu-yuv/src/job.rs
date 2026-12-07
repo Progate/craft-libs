@@ -172,7 +172,7 @@ impl YuvProvider {
     /// A provider that converts with the render passes on `device`. Each job waits for the device
     /// to finish, so this is not available on `wasm32`, where a buffer map completes only from the
     /// browser's event loop.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn with_device(device: wgpu::Device, queue: wgpu::Queue) -> YuvProvider {
         YuvProvider { device: Some(device::DeviceRunner::new(device, queue)) }
     }
@@ -237,7 +237,7 @@ impl GpuProvider for YuvProvider {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod device {
     use std::sync::Mutex;
 
@@ -348,7 +348,7 @@ mod device {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod device {
     use crate::spec::Error;
 

@@ -675,12 +675,12 @@ const RUN: usize = 4;
 
 /// Threads decoding a [`JpegBands`] group: Rayon's on native targets, one on wasm32, where this
 /// crate has no Rayon.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn workers() -> usize {
     rayon::current_num_threads()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn workers() -> usize {
     1
 }
@@ -735,9 +735,9 @@ impl<'a> JpegBands<'a> {
                 b
             })
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let ((end, scan_bytes), bands) = rayon::join(|| data_end(bytes), seek);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let ((end, scan_bytes), bands) = (data_end(bytes), seek());
         if end == DataEnd::Empty {
             return Err(err("the file ends before any image data"));
@@ -875,9 +875,9 @@ impl<'a> JpegBands<'a> {
                 }
             };
             let last = ready.take();
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             let (decoded, taken) = rayon::join(decode, || take(last));
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let (taken, decoded) = (take(last), { decode }());
             if let Some(buf) = taken? {
                 spare = buf;
@@ -980,12 +980,12 @@ fn read_stretches<'b>(
         pool.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(reader);
         r.map(|()| hurt)
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let results: Vec<Result<bool, CodecError>> = {
         use rayon::prelude::*;
         parts.into_par_iter().map(read).collect()
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let results: Vec<Result<bool, CodecError>> = parts.into_iter().map(read).collect();
     results.into_iter().try_fold(false, |any, r| Ok(any | r?))
 }

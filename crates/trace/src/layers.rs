@@ -1378,7 +1378,7 @@ pub(crate) fn parallel_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + 
     parallel_map_at_most(usize::MAX, items, f)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 std::thread_local! {
     /// Whether this thread is already a worker of a group: a group started inside each worker
     /// would ask for `available_parallelism` threads again (cores² in all), and `Scope::spawn`
@@ -1388,7 +1388,7 @@ std::thread_local! {
 }
 
 /// `f` of each of `items`, in order, spread over the available cores, at most `at_a_time` at once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn parallel_map_at_most<T: Sync, R: Send>(at_a_time: usize, items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let threads = if IN_WORKER.get() { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()).min(items.len()).min(at_a_time) };
     if threads <= 1 {
@@ -1419,7 +1419,7 @@ pub(crate) fn parallel_map_at_most<T: Sync, R: Send>(at_a_time: usize, items: &[
 }
 
 /// `f` of each of `items`, in order (no threads on the web).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn parallel_map_at_most<T: Sync, R: Send>(_: usize, items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
     items.iter().map(f).collect()
 }

@@ -141,12 +141,12 @@ fn bin_with_phase_budget(raw: &RawImage, k: usize, clip: f32, keep_max: bool, ph
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         out.data.par_chunks_mut(bw).zip(mask.par_chunks_mut(bw)).enumerate().for_each(|(by, (row, mrow))| process_row(by, row, mrow));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         for (by, (row, mrow)) in out.data.chunks_mut(bw).zip(mask.chunks_mut(bw)).enumerate() {
             process_row(by, row, mrow);

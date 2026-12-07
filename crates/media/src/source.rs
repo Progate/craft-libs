@@ -76,14 +76,14 @@ impl<T: ByteSource + ?Sized> ByteSource for Box<T> {
 
 /// Past the largest offset a file can have (`i64::MAX`), where the OS would fail with
 /// `InvalidInput` instead of reporting the end of the file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn past_file_offsets(offset: u64, len: usize) -> bool {
     offset.checked_add(len as u64).is_none_or(|e| e > i64::MAX as u64)
 }
 
 /// A file read in place. `len` asks the file system each time, and a failure there reads as an
 /// empty file; [`ReadSeekSource`] takes the length once and reports a failure when it is made.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl ByteSource for std::fs::File {
     fn len(&self) -> u64 {
         self.metadata().map(|m| m.len()).unwrap_or(0)

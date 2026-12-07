@@ -13,7 +13,7 @@ use std::fmt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time::{Duration, Instant};
 
 /// Outcome of a bounded wait for submitted GPU work.
@@ -164,9 +164,9 @@ impl DeviceHealth {
         if self.lost() {
             return;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.poll(device);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = device;
         if self.lost() {
             return;
@@ -315,13 +315,13 @@ impl DeviceHealth {
     /// error other than out of memory that another clone records while the work has not finished
     /// ends it after the current slice. A panic in `Device::poll` is caught and recorded as a
     /// loss. Native only: the web has no blocking wait.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait(&self, device: &wgpu::Device, index: wgpu::SubmissionIndex) -> bool {
         self.wait_with_check(device, index, || true)
     }
 
     /// This method calls `check` before each [`Self::wait`] slice and stops if it returns false.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait_with_check(&self, device: &wgpu::Device, index: wgpu::SubmissionIndex, check: impl FnMut() -> bool) -> bool {
         const SLICE: Duration = Duration::from_millis(100);
         self.wait_unbounded(
@@ -349,7 +349,7 @@ impl DeviceHealth {
     /// [`Self::wait`]'s loop: `poll` runs one slice and reports what wgpu returned. The loop ends
     /// when a slice finished or failed, and before the next slice once a clone of this flag
     /// recorded a loss or an error other than out of memory.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn wait_unbounded(&self, mut poll: impl FnMut() -> SlicePoll, mut check: impl FnMut() -> bool) -> bool {
         loop {
             if !self.pollable() || !check() || !self.pollable() {
@@ -382,7 +382,7 @@ impl DeviceHealth {
     /// `timeout`, or one that passes before the first poll, returns `false` and leaves the device
     /// healthy. A device that was already lost, or that reported an error other than out of
     /// memory, returns `false` unchanged.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait_timeout(&self, device: &wgpu::Device, index: wgpu::SubmissionIndex, timeout: Duration) -> bool {
         self.wait_timeout_cancelable(device, index, timeout, &|| false) == WaitOutcome::Finished
     }
@@ -394,7 +394,7 @@ impl DeviceHealth {
     /// another clone records during the wait ends it after the current slice, with
     /// [`WaitOutcome::TimedOut`]. wgpu reads the fence again after a slice's own timeout, so work
     /// that finishes in that gap, just after the deadline, is [`WaitOutcome::Finished`].
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait_timeout_cancelable(
         &self,
         device: &wgpu::Device,
@@ -439,7 +439,7 @@ impl DeviceHealth {
     /// What a slice that returned reports, `finished` or not: failed once a clone of this flag
     /// recorded a loss or an error other than out of memory, so the next slice does not poll a
     /// device that is not to be used.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn after_slice(&self, finished: bool) -> SlicePoll {
         if !self.pollable() {
             SlicePoll::Failed
@@ -452,7 +452,7 @@ impl DeviceHealth {
 }
 
 /// What one bounded poll reported.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SlicePoll {
     Done,
@@ -463,7 +463,7 @@ enum SlicePoll {
 /// Wait for `total`, polling in slices no longer than 100 ms and checking `canceled` between
 /// them. `elapsed` gives the time since the wait started. A slice that times out is pending, not
 /// a failure; only the overall deadline or a failed poll ends the wait early.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn wait_slices(
     total: Duration,
     canceled: &(dyn Fn() -> bool + Sync),
@@ -586,7 +586,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn wait_slices_cancel_timeout_and_completion() {
         let never = || false;
         // a clock that does not move: only the polls end these waits
@@ -616,7 +616,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn wait_slices_end_at_the_deadline_of_a_moving_clock() {
         let never = || false;
         let now = std::cell::Cell::new(Duration::ZERO);
@@ -632,7 +632,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn wait_slices_observes_cancel_while_pending() {
         let flag = AtomicBool::new(false);
         let canceled = || flag.load(Ordering::SeqCst);
@@ -648,7 +648,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn a_fault_recorded_during_a_wait_stops_the_next_slice() {
         let h = DeviceHealth::new();
         assert_eq!(h.after_slice(false), SlicePoll::Pending);
@@ -666,7 +666,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn a_fault_recorded_during_an_unbounded_wait_ends_it() {
         let h = DeviceHealth::new();
         let other = h.clone();
@@ -700,7 +700,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn a_validity_check_between_wait_slices_stops_pending_work() {
         for fault in [None, Some(Fault::Lost("destroyed".into())), Some(Fault::Error("Validation Error".into()))] {
             let health = DeviceHealth::new();

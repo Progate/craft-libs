@@ -43,5 +43,5 @@ craft-ui-test-kit = { workspace = true }
 craft-window = { workspace = true }
 egui = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dev-dependencies]
 egui_kittest = { version = "0.37", features = ["wgpu"] }

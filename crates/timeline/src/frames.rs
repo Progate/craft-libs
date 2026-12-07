@@ -165,9 +165,9 @@ impl<R: FrameRenderer> FrameServer<R> {
     // filmcraft: crates/ui-egui/src/frames.rs:478 `FrameServer::new` (named threads
     // `frames-<n>`, each pulling the lowest priority, oldest first).
     pub fn new(renderer: Arc<R>, workers: usize, budget: usize) -> Self {
-        let workers = if cfg!(target_arch = "wasm32") { 0 } else { workers };
+        let workers = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 0 } else { workers };
         let shared = Arc::new(Shared::new(renderer, workers, budget));
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         for i in 0..workers {
             let shared = shared.clone();
             std::thread::Builder::new().name(format!("frames-{i}")).spawn(move || shared.work()).ok();
@@ -382,7 +382,7 @@ impl<R: FrameRenderer> Shared<R> {
     }
 
     /// A worker thread: run jobs until the server is dropped.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn work(&self) {
         loop {
             {

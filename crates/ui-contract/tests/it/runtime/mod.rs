@@ -17,9 +17,9 @@ pub(crate) mod key_releases;
 pub(crate) mod latch;
 pub(crate) mod layout_memory;
 pub(crate) mod leftover_events;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod lifetime;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod links;
 pub(crate) mod memory;
 pub(crate) mod part_request;

@@ -20,9 +20,9 @@ mod tables;
 mod transform;
 mod writer;
 
-#[cfg(all(feature = "av1-large-encode", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "av1-large-encode", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod large;
-#[cfg(all(feature = "av1-large-encode", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "av1-large-encode", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use large::{BufferedPacket, LargeEncoder};
 
 use bitw::obu;
