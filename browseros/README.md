@@ -1,9 +1,9 @@
 # BrowserOS のための変更（Progate/craft-libs の browseros-<アプリ>）
 
-storytold/craft-libs の、各アプリ（WordCraft・DeckCraft・GridCraft）が固定しているコミットの上に、
+storytold/craft-libs の、各アプリ（WordCraft・DeckCraft・GridCraft・PhotoCraft・VectorCraft）が固定しているコミットの上に、
 BrowserOS の Rust の target（`wasm32-browseros-linux-musl`）で組むための変更を足したブランチ。アプリごとに
 craft-libs のコミットが違うので、ブランチもアプリごとに分ける（`browseros-wordcraft`・`browseros-deckcraft`・
-`browseros-gridcraft`）。使う側（Progate/packages の browser-word などの `native/Cargo.toml`）は
+`browseros-gridcraft`・`browseros-photocraft`・`browseros-vectorcraft`）。使う側（Progate/packages の browser-word などの `native/Cargo.toml`）は
 `[patch."https://github.com/storytold/craft-libs"]` と `[patch.crates-io]`（craft-libs が持つ krilla・hayro などの fork）で
 このブランチのコミットを指す。
 
@@ -19,6 +19,14 @@ craft-libs のコミットが違うので、ブランチもアプリごとに分
 変えない。Progate/wordcraft の fork が `crates/`・`apps/` にかけている変換と同じ。
 
 変換は手で直さず `browseros/narrow-wasm-cfg.py` でかける。上流を取り込むたびにかけ直すため。
+
+### build.rs が見る target
+
+build.rs は cfg ではなく `CARGO_CFG_TARGET_ARCH` を文字列で見るので、スクリプトの変換にかからない。同じ考えで、
+wasm32 をブラウザーとして扱う判定に `CARGO_CFG_TARGET_OS == "unknown"` を足す。
+
+- `crates/dwg/build.rs`: DWG を読む係（`no_dwg_bridge`）を外すのはブラウザーの wasm だけにする
+- `crates/fonts-build/src/embed.rs` の `target_is_wasm()`: 焼き込む書体を減らすのはブラウザーの wasm だけにする
 
 ## 上流に合わせて上げるとき
 
