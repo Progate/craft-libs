@@ -240,9 +240,9 @@ fn a_run_is_laid_out_at_its_variation_coordinates() {
 #[trial]
 fn a_face_without_hinting_instructions_lays_out_a_tall_hebrew_letter() {
     // A hinter that loops never returns, so the native build runs the layout under a time limit.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let width = craft_testkit::deadline::with_deadline(std::time::Duration::from_secs(60), "a tall Hebrew letter lays out", hebrew_width);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let width = hebrew_width();
     let width = width.unwrap_or_else(|| panic!("the Hebrew letter was laid out"));
     assert!(width > 0.0 && width.is_finite(), "the Hebrew letter has a width: {width}");

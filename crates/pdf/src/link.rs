@@ -38,8 +38,8 @@ fn has_recipient(rest: &str) -> bool {
 mod tests {
     use super::safe_url;
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn only_web_and_mail_links_are_safe_to_open() {
         for url in [
             "https://example.com",

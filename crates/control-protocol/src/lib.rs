@@ -14,7 +14,7 @@ pub fn valid_token(token: &str) -> bool {
 
 /// A new session token that [`valid_token`] accepts: 32 bytes from the operating system's random
 /// source, as lowercase hexadecimal. `None` when the system cannot supply random bytes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn new_token() -> Option<String> {
     let mut bytes = [0u8; 32];
     getrandom::fill(&mut bytes).ok()?;
@@ -373,7 +373,7 @@ mod tests {
         assert!(!valid_token(&"g".repeat(64)));
     }
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn new_tokens_are_valid_and_distinct() {
         let first = new_token().unwrap();
         let second = new_token().unwrap();

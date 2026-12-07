@@ -48,7 +48,7 @@ pub use audio::{
     AudioBuffer, AudioError, Limits, MAX_AUDIO_BYTES, MAX_AUDIO_SECONDS, MAX_SAMPLE_RATE, MAX_SAMPLES, TARGET_RATE, downmix, resample_linear,
 };
 pub use consent::{Acceptance, Consent, Decision, Disclosure, FileDisclosure, fingerprint};
-#[cfg(all(feature = "download", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "download", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use download::HttpTransport;
 pub use download::{DownloadError, Transport, TransportError, download_with};
 pub use manifest::{

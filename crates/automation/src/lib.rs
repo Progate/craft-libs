@@ -26,33 +26,33 @@ pub mod ui;
 
 #[cfg(feature = "ui")]
 pub mod access;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod args;
 #[cfg(feature = "ui")]
 pub mod control;
 #[cfg(feature = "ui")]
 pub mod dialogs;
-#[cfg(all(feature = "ui", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "ui", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod dock;
 #[cfg(feature = "ui")]
 pub mod files;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod profiler;
 pub mod protocol;
 #[cfg(feature = "ui")]
 pub mod screenshot;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod security;
 #[cfg(feature = "ui")]
 pub mod synthetic;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod trace;
-#[cfg(all(feature = "ui", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "ui", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod window;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod client;
-#[cfg(all(feature = "ui", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "ui", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod server;
 
 #[cfg(feature = "ui")]
@@ -60,7 +60,7 @@ pub use control::{ControlChannel, ControlRequest, ControlResponse, Dispatch, Rep
 pub use protocol::REPLY_DEADLINE;
 #[cfg(feature = "ui")]
 pub use screenshot::Captures;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use security::AutomationError;
 
 /// The trials this crate registers, for its integration binary.

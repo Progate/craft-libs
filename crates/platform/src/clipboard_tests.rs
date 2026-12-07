@@ -254,7 +254,7 @@ fn a_boxed_backend_answers_as_the_backend_it_holds() {
     assert_eq!(memory.formats(), vec![TEXT.to_owned()]);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_probe_worker_uses_the_background_check_through_a_boxed_backend() {
     struct BackgroundCheck {
@@ -325,7 +325,7 @@ impl Drop for SlowToDrop {
 
 // Quitting drops the probe before the app's own handle: a probe that stopped waiting early would
 // leave its handle the last one alive, and on X11 the copy would be lost at exit.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dropping_the_probe_waits_until_its_handle_has_dropped() {
     let dropped = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -372,7 +372,7 @@ fn a_gnome_list_reads_as_files_and_a_long_list_is_too_large() {
 }
 
 // With no display to reach, a read of copied files answers Unavailable, as other reads do, not nothing.
-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn copied_files_without_a_display_are_unavailable() {
     if std::env::var_os("DISPLAY").is_some() || std::env::var_os("WAYLAND_DISPLAY").is_some() {
@@ -382,7 +382,7 @@ fn copied_files_without_a_display_are_unavailable() {
     assert_eq!(clipboard.read_files(16), Err(ClipboardError::Unavailable));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod reopen {
     use std::cell::Cell;
     use std::sync::atomic::{AtomicBool, Ordering};

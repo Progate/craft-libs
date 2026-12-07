@@ -274,7 +274,7 @@ fn psd_too_large_for_32bit_errors_on_write() {
     f.header.version = Version::Psd;
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn save_and_open() {
     let f = testgen::small(Version::Psd, Compression::Rle);
@@ -334,7 +334,7 @@ fn to_bytes_reserves_the_whole_output_up_front() {
 
 /// A new owner-only directory in the temp folder: created exclusively, so a directory or symlink
 /// planted at a predictable name is skipped, never written through.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn tempfile_dir(tag: &str) -> std::path::PathBuf {
     for n in 0.. {
         let dir = std::env::temp_dir().join(format!("{tag}-{}-{n}", std::process::id()));

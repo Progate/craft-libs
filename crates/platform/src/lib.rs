@@ -6,27 +6,27 @@ pub mod appearance;
 pub mod autosave;
 #[cfg(test)]
 mod autosave_tests;
-#[cfg(all(feature = "browser", target_arch = "wasm32"))]
+#[cfg(all(feature = "browser", all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod browser;
-#[cfg(all(feature = "browser", target_arch = "wasm32"))]
+#[cfg(all(feature = "browser", all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod browser_files;
-#[cfg(all(test, feature = "browser", target_arch = "wasm32"))]
+#[cfg(all(test, feature = "browser", all(target_arch = "wasm32", target_os = "unknown")))]
 mod browser_files_tests;
 #[cfg(feature = "clipboard")]
 pub mod clipboard;
 #[cfg(all(test, feature = "clipboard"))]
 mod clipboard_tests;
 pub mod clock;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod default_app;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod default_app_tests;
 pub mod dialog_outcome;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod dialogs;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod libs;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod libs_tests;
 pub mod logs;
 mod message;
@@ -35,26 +35,26 @@ mod message_tests;
 pub mod open;
 #[cfg(test)]
 mod open_tests;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod owner_only;
 pub mod pacing;
 #[cfg(feature = "pointer")]
 pub mod pointer;
-#[cfg(all(feature = "appearance", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(feature = "appearance", unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod process;
 #[cfg(feature = "screen")]
 pub mod screen;
 pub mod session;
 #[cfg(test)]
 mod session_tests;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod temp;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod temp_tests;
 #[cfg(feature = "usage")]
 pub mod usage;
 pub mod watch;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod watch_tests;
 
 pub use message::{PlatformText, texts};

@@ -421,7 +421,7 @@ impl FontsPanel {
     }
 
     /// Fetches the previews through `previews` instead of craft-font-store's client.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[must_use]
     pub fn with_previews(mut self, previews: craft_font_store::preview::Previews) -> FontsPanel {
         self.subsets.replace(previews);

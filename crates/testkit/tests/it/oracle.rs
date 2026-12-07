@@ -1,4 +1,4 @@
-#![cfg(not(any(target_arch = "wasm32", target_os = "espidf")))]
+#![cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), target_os = "espidf")))]
 
 use craft_testkit::oracle::{self, Outcome};
 use std::cell::Cell;

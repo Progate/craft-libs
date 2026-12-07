@@ -37,9 +37,9 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod store;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use store::{FlagError, load, set};
 
 /// One feature flag. Declared here, so the launcher can list every flag and each app names the
@@ -98,11 +98,11 @@ pub fn valid_id(id: &str) -> bool {
 /// The flags file: `CRAFT_FLAGS_FILE`, otherwise `ArtCraft/flags.toml` in the per-user local
 /// configuration folder. `None` when there is no such folder (and always in the browser).
 pub fn default_path() -> Option<PathBuf> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         None
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         match std::env::var_os(FILE_ENV) {
             Some(p) if !p.is_empty() => Some(PathBuf::from(p)),

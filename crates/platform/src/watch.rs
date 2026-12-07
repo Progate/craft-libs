@@ -174,7 +174,7 @@ enum Message<K> {
     Watch(Vec<WatchEntry<K>>),
     /// The system reported a change at these paths (empty when it can't say where: its queue
     /// overflowed, or it failed); `removed`: they were removed.
-    #[cfg(all(feature = "watch-events", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "watch-events", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     Touched { paths: Vec<PathBuf>, removed: bool },
     /// The app is gone.
     Stop,
@@ -557,7 +557,7 @@ impl<K: Clone + Eq + Hash> Watcher<K> {
     /// Whether a change the system reported at `paths` may be one of the watched files: a path
     /// with a watched file's name, or a watched file's folder itself (kqueue names only the
     /// folder). No paths: it couldn't say, so yes.
-    #[cfg(all(feature = "watch-events", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "watch-events", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn concerns(&self, paths: &[PathBuf]) -> bool {
         paths.is_empty()
             || paths.iter().any(|p| {
@@ -903,7 +903,7 @@ fn run<K: Clone + Eq + Hash + Send + 'static>(
                     look = true;
                 }
                 // A burst of events is one look, SETTLE after the first.
-                #[cfg(all(feature = "watch-events", not(target_arch = "wasm32")))]
+                #[cfg(all(feature = "watch-events", not(all(target_arch = "wasm32", target_os = "unknown"))))]
                 Message::Touched { paths, removed } => {
                     // A removed folder's registration ended with it.
                     if removed {
@@ -948,7 +948,7 @@ fn folder_of(path: &Path) -> Option<PathBuf> {
     path.parent().map(|p| if p.as_os_str().is_empty() { PathBuf::from(".") } else { p.to_path_buf() })
 }
 
-#[cfg(all(feature = "watch-events", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "watch-events", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod events {
     //! The system's file-change notifications, through `notify`.
 
@@ -1022,7 +1022,7 @@ mod events {
     }
 }
 
-#[cfg(not(all(feature = "watch-events", not(target_arch = "wasm32"))))]
+#[cfg(not(all(feature = "watch-events", not(all(target_arch = "wasm32", target_os = "unknown")))))]
 mod events {
     //! Without `watch-events`: no notifications, every file is polled.
 

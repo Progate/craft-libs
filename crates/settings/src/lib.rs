@@ -45,27 +45,27 @@ pub mod presets;
 pub mod remember;
 
 pub mod paths;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod profiles;
 pub mod recovery;
 pub mod store;
-#[cfg(all(feature = "testing", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "testing", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod testing;
 
 pub use document::MergeRule;
 pub use error::{LoadReport, MigrateError, ReadOnlyReason, SaveStatus, SectionError, SettingsError, Source, TickResult};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use files::DiskFiles;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use files::LocalStorageFiles;
 /// The browser's settings storage under its former name.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[deprecated(note = "use `LocalStorageFiles::new(cap)`")]
 pub type BrowserFiles = LocalStorageFiles;
 pub use files::SettingsFiles;
 pub use migrate::LegacyFile;
 pub use paths::{Location, Portable, Probe, Resolved, Rule};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use profiles::{ProfileError, Profiles};
 pub use remember::{Remembered, RememberedSection};
 pub use store::{OpenOptions, SettingsStore, SharedSettings};

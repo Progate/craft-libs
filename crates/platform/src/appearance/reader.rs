@@ -169,11 +169,11 @@ impl SystemReader {
             2 => Some(true),
             _ => None,
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             Reading { theme, contrast: super::browser_contrast().or(contrast), reduced_motion: super::browser_reduced_motion().or(reduced_motion) }
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let watcher = self.watcher.as_ref();
             Reading {

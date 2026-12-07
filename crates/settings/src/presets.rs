@@ -5,11 +5,11 @@
 //! (`craft_host::SectionStore`).
 
 use std::io;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::io::Read;
 use std::marker::PhantomData;
 use std::path::Path;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -126,7 +126,7 @@ pub struct PresetFolder<T> {
 /// Where a [`PresetFolder`] keeps its entries.
 pub(crate) enum PresetPlace {
     /// `<config>/presets/<kind>`; `None` without a config folder.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     Folder(Option<PathBuf>),
     /// This kind's table in the [`PRESETS_SECTION`] section of `store`.
     Settings(Arc<dyn SectionStore>),
@@ -135,7 +135,7 @@ pub(crate) enum PresetPlace {
 impl<T: Serialize + DeserializeOwned> PresetFolder<T> {
     /// The presets of `kind` ("plugin", "curve", "export") as files under `config_dir`, the
     /// settings store's folder; `None` keeps nothing. Desktop only.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn new(config_dir: Option<&Path>, kind: &str) -> Self {
         Self { place: PresetPlace::Folder(config_dir.map(|d| d.join(PRESETS_DIR).join(kind))), kind: kind.to_owned(), value: PhantomData }
     }
@@ -151,7 +151,7 @@ impl<T: Serialize + DeserializeOwned> PresetFolder<T> {
     /// kept in settings.
     pub fn dir(&self) -> Option<&Path> {
         match &self.place {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             PresetPlace::Folder(dir) => dir.as_deref(),
             PresetPlace::Settings(_) => None,
         }
@@ -273,7 +273,7 @@ impl<T: Serialize + DeserializeOwned> PresetFolder<T> {
     /// The names of every entry as stored, readable or not.
     fn entry_names(&self) -> Vec<String> {
         match &self.place {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             PresetPlace::Folder(dir) => {
                 let Some(dir) = dir else { return Vec::new() };
                 let Ok(read) = std::fs::read_dir(dir) else { return Vec::new() };
@@ -302,7 +302,7 @@ impl<T: Serialize + DeserializeOwned> PresetFolder<T> {
     /// The text of the entry stored as `stored`; `TooLarge` over [`MAX_FILE_BYTES`].
     fn read_entry(&self, stored: &str) -> Result<Vec<u8>, PresetFolderError> {
         match &self.place {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             PresetPlace::Folder(dir) => {
                 let dir = dir.as_deref().ok_or(PresetFolderError::NotFound)?;
                 let mut bytes = Vec::new();
@@ -337,7 +337,7 @@ impl<T: Serialize + DeserializeOwned> PresetFolder<T> {
     /// Writes `bytes` as `to`, dropping the entry stored as `old` when its spelling differs.
     fn put_replacing(&self, old: &str, to: &str, bytes: &[u8]) -> Result<(), PresetFolderError> {
         match &self.place {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             PresetPlace::Folder(dir) => {
                 let dir = dir.as_deref().ok_or_else(unsupported)?;
                 std::fs::create_dir_all(dir)?;
@@ -367,7 +367,7 @@ impl<T: Serialize + DeserializeOwned> PresetFolder<T> {
 
     fn remove_entry(&self, stored: &str) -> Result<(), PresetFolderError> {
         match &self.place {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             PresetPlace::Folder(dir) => {
                 let dir = dir.as_deref().ok_or(PresetFolderError::NotFound)?;
                 std::fs::remove_file(entry_path(dir, stored))?;
@@ -396,15 +396,15 @@ impl<T: Serialize + DeserializeOwned> PresetFolder<T> {
 }
 
 /// The file extension of a preset file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const EXTENSION: &str = "json";
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn entry_path(dir: &Path, name: &str) -> PathBuf {
     dir.join(format!("{name}.{EXTENSION}"))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn unsupported() -> PresetFolderError {
     PresetFolderError::Io(io::Error::new(io::ErrorKind::Unsupported, "no preset folder"))
 }

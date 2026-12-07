@@ -1,7 +1,7 @@
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::Layout;
 use crate::{Error, ImageRef, Metadata, Result, Samples};
 
@@ -62,13 +62,13 @@ pub const HDR_REFERENCE_WHITE_NITS: f32 = 203.0;
 /// over the enum color encoding. Exif and XMP are embedded when supplied.
 pub fn encode(image: &ImageRef<'_>, options: EncodeOptions, metadata: &Metadata) -> Result<Vec<u8>> {
     validate(image)?;
-    #[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+    #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
     {
         let pixels = Pixels::from(image, options.colour)?;
         catch_unwind(AssertUnwindSafe(|| run(&pixels, image.width as usize, image.height as usize, options, metadata)))
             .unwrap_or_else(|_| Err(Error::Encode("encoder failed while writing this image".into())))
     }
-    #[cfg(any(target_arch = "wasm32", not(feature = "encode")))]
+    #[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), not(feature = "encode")))]
     {
         let _ = (image, options, metadata);
         Err(Error::Unsupported("JPEG XL encoding is unavailable on this target".into()))
@@ -95,13 +95,13 @@ fn validate(image: &ImageRef<'_>) -> Result<()> {
     Ok(())
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
 enum Pixels {
     U8 { data: Vec<u8>, alpha: bool },
     U16 { data: Vec<u16>, alpha: bool },
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
 impl Pixels {
     fn from(image: &ImageRef<'_>, colour: JxlColour) -> Result<Self> {
         let n = usize::try_from(u64::from(image.width) * u64::from(image.height))
@@ -134,7 +134,7 @@ impl Pixels {
     }
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
 fn convert<T: Copy>(samples: &[T], layout: Layout, pixels: usize, opaque: impl Fn(T) -> bool) -> Result<(Vec<T>, bool)> {
     let channels = layout.channels();
     let input = samples
@@ -159,7 +159,7 @@ fn convert<T: Copy>(samples: &[T], layout: Layout, pixels: usize, opaque: impl F
     Ok((out, alpha))
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
 fn pixel_to_rgba(pixel: &[f32], layout: Layout) -> ([f32; 3], f32) {
     let finite = |v: f32| if v.is_finite() { v } else { 0.0 };
     match (layout, pixel) {
@@ -171,18 +171,18 @@ fn pixel_to_rgba(pixel: &[f32], layout: Layout) -> ([f32; 3], f32) {
     }
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
 fn pq_sample(value: f32) -> u16 {
     let linear_nits = (if value.is_finite() { value.max(0.0) } else { 0.0 }) * HDR_REFERENCE_WHITE_NITS;
     (pq_encode(linear_nits) * 65535.0).round().clamp(0.0, 65535.0) as u16
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
 fn alpha_sample(value: f32) -> u16 {
     ((if value.is_finite() { value.clamp(0.0, 1.0) } else { 1.0 }) * 65535.0).round() as u16
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
 fn pq_encode(nits: f32) -> f32 {
     const M1: f32 = 2610.0 / 16384.0;
     const M2: f32 = 2523.0 / 4096.0 * 128.0;
@@ -193,7 +193,7 @@ fn pq_encode(nits: f32) -> f32 {
     ((C1 + C2 * y) / (1.0 + C3 * y)).powf(M2)
 }
 
-#[cfg(all(not(target_arch = "wasm32"), feature = "encode"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "encode"))]
 fn run(pixels: &Pixels, width: usize, height: usize, options: EncodeOptions, metadata: &Metadata) -> Result<Vec<u8>> {
     use jixel::{ColorEncoding, EncodeConfig, Primaries, Speed, TransferFunction};
 

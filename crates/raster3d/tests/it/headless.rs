@@ -41,8 +41,8 @@ fn exact_hash((shadows, pixels, depth): &Render) -> u64 {
     fnv(f32_bytes(shadows).chain(pixels.iter().flat_map(|p| f32_bytes(p))).chain(f32_bytes(depth)))
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn the_test_scene_renders_the_same_on_every_target() {
     let first = render(scene::scene());
     let (shadows, pixels, _) = &first;
@@ -59,15 +59,15 @@ fn the_test_scene_renders_the_same_on_every_target() {
     assert_eq!(exact_hash(&render(scene::scene())), exact_hash(&first));
     // Other native targets' math libraries can round differently, so only the two measured
     // targets compare the hashes.
-    if cfg!(any(target_arch = "wasm32", all(target_os = "linux", target_arch = "x86_64"))) {
+    if cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "linux", target_arch = "x86_64"))) {
         let (shadow_hash, image_hash) = hashes(&first);
         assert_eq!(shadow_hash, SHADOW_HASH, "shadow texels {shadow_hash:016x}");
         assert_eq!(image_hash, IMAGE_HASH, "image {image_hash:016x}");
     }
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn the_mask_the_lights_and_the_shadows_each_change_the_image() {
     let (_, base, _) = render(scene::scene());
     let changed = |f: &dyn Fn(&mut Scene)| {
@@ -92,10 +92,10 @@ fn the_mask_the_lights_and_the_shadows_each_change_the_image() {
 
 /// The largest memory the `headless_scene` module may grow to, in 64 KiB pages (8 MiB). The release
 /// build of the example grows to 118 pages.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_PAGES: u64 = 128;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "needs the headless_scene example built for wasm32 and CRAFT_RASTER3D_HEADLESS_WASM set to it"]
 fn the_wasm32_example_has_no_imports_and_renders_the_scene() {

@@ -105,11 +105,11 @@ pub trait Directories: Send + Sync {
 ///   `/mnt/*`; Windows the drive letters `A:` to `Z:` whose root exists. `network` and `removable`
 ///   stay false where `std` can't tell (a platform service may add them later).
 /// - `subfolders` and `entries`: `std::fs::read_dir`, as the trait says.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SystemDirectories;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Directories for SystemDirectories {
     fn standard(&self) -> Vec<(StandardFolder, PathBuf)> {
         // lightcraft: crates/ui-egui/src/panels/left/local.rs:24 (Pictures, Desktop, Downloads, Home under HOME or USERPROFILE).
@@ -220,14 +220,14 @@ impl Directories for SystemDirectories {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn home() -> Option<PathBuf> {
     std::env::var_os("HOME").filter(|h| !h.is_empty()).or_else(|| std::env::var_os("USERPROFILE").filter(|h| !h.is_empty())).map(PathBuf::from)
 }
 
 /// Whether the path has a dot-prefixed name or a Windows or macOS hidden attribute.
 // lightcraft: crates/engine/src/walk.rs:56 (`hidden_with_metadata`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_hidden(path: &Path, metadata: impl FnOnce() -> io::Result<std::fs::Metadata>) -> bool {
     if dotted(path) {
         return true;

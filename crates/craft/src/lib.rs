@@ -4,7 +4,7 @@
 
 pub mod egui_fork;
 
-#[cfg(all(feature = "ui-system_fonts", target_arch = "wasm32"))]
+#[cfg(all(feature = "ui-system_fonts", all(target_arch = "wasm32", target_os = "unknown")))]
 compile_error!("`ui-system_fonts` is desktop-only: the system font index needs fontique, which has no web build");
 #[cfg(feature = "aaf")]
 pub use craft_aaf as aaf;

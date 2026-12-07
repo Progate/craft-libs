@@ -675,12 +675,12 @@ struct Destination<'a> {
 /// without `elsewhere`, for a folder that is missing or a volume that is full (nothing can be saved
 /// there), on `wasm32`, or when the system's folder refuses it too.
 fn stage_elsewhere(fs: &dyn AtomicFs, elsewhere: bool, refused: &io::Error, name: &str, keep: Option<&std::fs::Metadata>) -> Option<(PathBuf, File)> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (fs, elsewhere, refused, name, keep);
         None
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if !elsewhere || !copy_may_follow(refused) {
             return None;
@@ -1437,13 +1437,13 @@ fn is_transient_lock(e: &io::Error) -> bool {
     e.kind() == io::ErrorKind::PermissionDenied || (cfg!(windows) && matches!(e.raw_os_error(), Some(ERROR_SHARING_VIOLATION | ERROR_LOCK_VIOLATION)))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn sleep_ms(ms: u64) {
     if ms > 0 {
         std::thread::sleep(std::time::Duration::from_millis(ms));
     }
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn sleep_ms(_ms: u64) {}
 
 /// Symbolic links followed before giving up (a loop, or an absurd chain).
@@ -1481,9 +1481,9 @@ pub fn temp_name(file: &str) -> String {
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
     let end = file.char_indices().map(|(i, c)| i + c.len_utf8()).take_while(|&end| end <= TEMP_STEM_BYTES).last().unwrap_or(0);
     let stem = file.get(..end).unwrap_or_default();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let pid = std::process::id();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let pid = 0;
     format!(".{stem}.{pid}-{n}.craft_tmp")
 }
@@ -1502,12 +1502,12 @@ pub fn temp_name(file: &str) -> String {
 /// left in place. Subfolders are not searched.
 /// On `wasm32` this returns an `Unsupported` error.
 pub fn sweep_temp_files(dir: &Path, min_age: std::time::Duration) -> io::Result<usize> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (dir, min_age);
         Err(io::Error::new(io::ErrorKind::Unsupported, "staging files cannot be swept on this platform"))
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let now = std::time::SystemTime::now();
         let entries = std::fs::read_dir(dir).map_err(|e| io::Error::new(e.kind(), format!("cannot read {}: {e}", dir.display())))?;
@@ -1528,7 +1528,7 @@ pub fn sweep_temp_files(dir: &Path, min_age: std::time::Duration) -> io::Result<
 
 /// Whether `name` has the form [`temp_name`] gives (`.{stem}.{pid}-{n}.craft_tmp`), with a stem
 /// of at most [`TEMP_STEM_BYTES`] bytes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_temp_name(name: &str) -> bool {
     // Decimal digits with no leading zero, as `format!` writes an integer; a lone `0` is allowed.
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) && (s == "0" || !s.starts_with('0'));

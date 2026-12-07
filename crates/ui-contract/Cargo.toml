@@ -83,7 +83,7 @@ craft-svg = { workspace = true, features = ["draw"] }
 # `std::time::Instant` on native; the browser clock on wasm, where `Instant::now` panics.
 web-time = "1.1"
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 # The versions egui_system_font_provider 0.37 uses.
 fontique = { version = "0.11.1", default-features = false, features = ["system", "fontconfig-dlopen"], optional = true }
 # `testing::snapshot`: egui's wgpu test renderer, which prefers a software adapter, and PNG output.
@@ -91,7 +91,7 @@ egui_kittest = { version = "0.37", features = ["wgpu"], optional = true }
 image = { version = "0.25", default-features = false, features = ["png"], optional = true }
 
 # The window host's end hook sets `NSWindow.movable` through craft-window's AppKit code.
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 # `fonts`: inflating egui's default fonts, which the web build stores deflated.
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 # `screen::available`: whether the browser has the EyeDropper, read at install for `Caps::SCREEN_CAPTURE`.

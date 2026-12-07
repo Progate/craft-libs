@@ -1,5 +1,5 @@
 //! Capture in a process where another logger was installed first.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use craft_testkit::log::{CaptureError, capture_global, records, warnings};
 use log::{LevelFilter, Log, Metadata, Record};

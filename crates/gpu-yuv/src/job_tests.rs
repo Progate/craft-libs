@@ -214,7 +214,7 @@ fn an_input_past_the_buffer_limit_is_refused_before_it_is_read() {
     assert!(dispatch(&r, &mut ctx, &YuvJob::new(c, 64, 63, 64, 4).job(at_limit)).is_ok());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_provider_with_a_device_matches_the_cpu_through_the_registry() {
     let Some((device, queue)) = tests::device() else { return };
@@ -243,7 +243,7 @@ fn a_provider_with_a_device_matches_the_cpu_through_the_registry() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_device_smaller_than_the_context_caps_refuses_the_job_without_a_device_error() {
     let Some((device, queue)) = tests::device_with(|l| wgpu::Limits { max_texture_dimension_2d: 64, ..l }) else { return };

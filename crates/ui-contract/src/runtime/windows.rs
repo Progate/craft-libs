@@ -56,10 +56,10 @@ pub(crate) use viewport::{PopupOpen, ViewportOpen, close_popup, place_popup, sho
 pub(crate) use viewport::{dialog_position, recreated_window_state, restored_size, tool_window_recreated, x11_window_type};
 
 /// Seconds between writes of a changed placement store.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const FLUSH_SECONDS: f64 = 1.0;
 /// How soon a pass looks again whether the placement write in flight has finished.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const SAVE_POLL_SECONDS: f64 = 0.1;
 
 /// Seconds after an app-modal layer opens until its window takes the keyboard from a window it blocks: an OS dialog
@@ -101,10 +101,10 @@ pub(crate) struct Shared {
     /// Where a root close that found a text field in focus stands.
     close_commit: CloseCommit,
     /// When the placement store was last written ([`flush_store`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     last_flush: f64,
     /// The placement store's write in flight, if any ([`flush_store`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     saving: Option<std::thread::JoinHandle<std::io::Result<u64>>>,
     /// The root window's frame and its caption layout watch, from `InstallSpec::frame`.
     root_frame: Option<Frame>,
@@ -1049,7 +1049,7 @@ fn sync_movable(ctx: &Context) {
 /// syncs the file to the disk, which held a pass 10-400 ms once a second while the window was being resized
 /// (photocraft#20682). One write is in flight at a time; once it has finished, the store learns which change reached
 /// the disk, so a change made meanwhile is written next.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn flush_store(ctx: &Context) {
     let now = pass::now(ctx);
     let Some(store) = shared(ctx, |shared| shared.store.clone()) else {
@@ -1099,7 +1099,7 @@ fn flush_store(ctx: &Context) {
 }
 
 /// Waits for the placement write in flight, if any, and lets the store learn whether its change reached the disk.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn join_write(ctx: &Context, store: &Mutex<Store>) {
     let Some(saving) = shared(ctx, |shared| shared.saving.take()) else {
         return;
@@ -1115,7 +1115,7 @@ fn join_write(ctx: &Context, store: &Mutex<Store>) {
 /// calling thread a change the write interval still held back. The process ending would otherwise cut the write
 /// thread off and the next start would restore an older placement. The app calls it once, from its exit hook; the
 /// frames' writes stay on their thread.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn finish_placement_writes(ctx: &Context) {
     let Some(store) = shared(ctx, |shared| shared.store.clone()) else {
         return;
@@ -1127,11 +1127,11 @@ pub fn finish_placement_writes(ctx: &Context) {
 }
 
 /// On the web there is no file to write.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn finish_placement_writes(_ctx: &Context) {}
 
 /// On the web there is no file to write.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn flush_store(_ctx: &Context) {}
 
 /// Keeps the app's state and the stacking order of its windows current from the windows' facts. A palette's window

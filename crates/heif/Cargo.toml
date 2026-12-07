@@ -15,7 +15,7 @@ repository.workspace = true
 heic-rs = { version = "=0.1.4", default-features = false, features = ["std"], optional = true }
 
 # The tiles of a HEIC photo decode in parallel on native; wasm stays single-threaded.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 heic-rs = { version = "=0.1.4", default-features = false, features = ["std", "parallel"], optional = true }
 rayon = { workspace = true, optional = true }
 

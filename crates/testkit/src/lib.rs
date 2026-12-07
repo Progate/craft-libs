@@ -105,13 +105,13 @@
 //! [`fonts::rename_family`] gives a face a family name of the same length, and
 //! [`fonts::collection`] builds a TrueType collection from standalone faces.
 
-#[cfg(not(any(target_arch = "wasm32", target_os = "espidf")))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), target_os = "espidf")))]
 pub mod bin;
-#[cfg(all(feature = "corpus", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "corpus", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod corpus;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod deadline;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod fixtures;
 pub mod fonts;
 #[cfg(feature = "geom")]
@@ -120,32 +120,32 @@ pub mod guards;
 pub mod hostile;
 #[cfg(feature = "image")]
 pub mod image;
-#[cfg(all(feature = "log", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "log", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod log;
-#[cfg(all(feature = "mcp", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "mcp", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod mcp;
-#[cfg(not(any(target_arch = "wasm32", target_os = "espidf")))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), target_os = "espidf")))]
 pub mod oracle;
-#[cfg(not(any(target_arch = "wasm32", target_os = "espidf")))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), target_os = "espidf")))]
 mod process;
-#[cfg(all(feature = "prop", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "prop", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod prop;
 pub mod rng;
 pub mod sample_damage;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod serial;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod skip;
 #[cfg(feature = "geom")]
 pub mod strategies;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod temp;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use deadline::{DeadlineLimit, Signal, wait_until, with_deadline};
 pub use guards::{AsFileSource, Finding, predefined_quit, std_instant, wgsl_float_literals, wgsl_float_literals_in};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use guards::{SourceLimits, rust_sources, rust_sources_with_limits};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use temp::TempDir;

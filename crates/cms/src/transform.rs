@@ -742,12 +742,12 @@ impl Transform {
                 }
             }
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             use rayon::prelude::*;
             jobs.into_par_iter().for_each(run);
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         jobs.into_iter().for_each(run);
         Ok(())
     }

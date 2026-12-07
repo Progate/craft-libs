@@ -82,7 +82,7 @@ pub fn start(fonts: AppFonts) -> &'static Arc<Catalog> {
     let catalog = configure(fonts);
     catalog.scan_in_background();
     if let Some(interval) = poll
-        && !cfg!(target_arch = "wasm32")
+        && !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
     {
         refresh().watch_store(interval);
     }
@@ -103,7 +103,7 @@ pub fn configure(fonts: AppFonts) -> &'static Arc<Catalog> {
 /// blocks: while a worker runs, another activation does nothing. Nothing happens before the
 /// first scan has finished, or on wasm. Returns whether a worker started.
 pub fn on_activated() -> bool {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return false;
     }
     refresh().activated_at(Instant::now())
@@ -113,7 +113,7 @@ pub fn on_activated() -> bool {
 /// as [`on_activated`]'s full rescan, so the next activation doesn't run one again at once, and
 /// calls [`AppFonts::on_change`] when a family changed. Returns what changed.
 pub fn rescan_now() -> Changes {
-    refresh().rescan_now(if cfg!(target_arch = "wasm32") { None } else { Some(Instant::now()) })
+    refresh().rescan_now(if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { None } else { Some(Instant::now()) })
 }
 
 /// [`Catalog::changes_since`] of the global catalog.

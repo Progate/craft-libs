@@ -1,6 +1,6 @@
 //! Integration tests of craft-platform: browser downloads.
 
-#![cfg(all(target_arch = "wasm32", feature = "browser"))]
+#![cfg(all(all(target_arch = "wasm32", target_os = "unknown"), feature = "browser"))]
 use craft_platform::browser::{DownloadOptions, download_bytes};
 use wasm_bindgen::{JsValue, prelude::wasm_bindgen};
 use wasm_bindgen_test::{wasm_bindgen_test, wasm_bindgen_test_configure};

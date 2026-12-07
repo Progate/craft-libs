@@ -7,9 +7,9 @@ struct TempDir(PathBuf);
 impl TempDir {
     fn new(tag: &str) -> Self {
         static N: AtomicU64 = AtomicU64::new(0);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let pid = std::process::id();
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let pid = 0;
         let d = std::env::temp_dir().join(format!("craft-atomic-{tag}-{pid}-{}", N.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&d);
@@ -392,7 +392,7 @@ fn temp_name_cuts_at_a_character_boundary() {
     assert!(name.starts_with(&format!(".{}.", "a".repeat(TEMP_STEM_BYTES - 1))));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn saves_a_long_non_latin_name() {
     let d = TempDir::new("long-name");
@@ -737,14 +737,14 @@ fn hidden_and_system_attributes_are_kept() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[test]
 fn wasm_atomic_write_returns_unsupported() {
     let err = atomic_write(Path::new("dummy.craft"), b"data").unwrap_err();
     assert_eq!(err.kind(), io::ErrorKind::Unsupported);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[test]
 fn wasm_sweep_temp_files_returns_unsupported() {
     let err = sweep_temp_files(Path::new("scenes"), std::time::Duration::ZERO).unwrap_err();
@@ -752,7 +752,7 @@ fn wasm_sweep_temp_files_returns_unsupported() {
 }
 
 /// Writes the file `name` in `dir` and dates its modification time `age` in the past.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn leftover(dir: &Path, name: &str, age: std::time::Duration) -> io::Result<PathBuf> {
     let p = dir.join(name);
     std::fs::write(&p, b"interrupted save")?;
@@ -760,7 +760,7 @@ fn leftover(dir: &Path, name: &str, age: std::time::Duration) -> io::Result<Path
     Ok(p)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sweep_removes_only_old_staging_files() -> io::Result<()> {
     let d = TempDir::new("sweep_old");
@@ -778,7 +778,7 @@ fn sweep_removes_only_old_staging_files() -> io::Result<()> {
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sweep_keeps_files_it_did_not_name_and_folders() -> io::Result<()> {
     let d = TempDir::new("sweep_lookalike");
@@ -813,7 +813,7 @@ fn sweep_keeps_files_it_did_not_name_and_folders() -> io::Result<()> {
 }
 
 /// The names in `dir`, sorted.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn names(dir: &Path) -> Vec<String> {
     let mut names: Vec<_> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
     names.sort();
@@ -821,13 +821,13 @@ fn names(dir: &Path) -> Vec<String> {
 }
 
 /// The options that copy into the file where its folder refuses the stage or the rename.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn copying() -> WriteOptions {
     WriteOptions::default().with_copy_when_refused(true)
 }
 
 /// Without the opt-in, a refused rename fails and leaves the file and its folder as they were.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_refused_rename_fails_without_the_copy_option() {
     let d = TempDir::new("no_rename_strict");
@@ -847,7 +847,7 @@ fn a_refused_rename_fails_without_the_copy_option() {
 /// A folder that refuses the rename (some network shares): the new content, whole in the staging
 /// file, is copied into the file itself, and a new file is created. A failed fill never gets as
 /// far as the file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_refused_rename_copies_the_content_into_the_file() {
     let d = TempDir::new("no_rename");
@@ -927,7 +927,7 @@ fn a_refused_rename_does_not_overwrite_a_file_with_two_names() {
 
 /// A refused rename where the file cannot be written either (here a folder of that name): the
 /// rename's error, nothing changed and no staging file left.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_refused_rename_over_a_file_that_cannot_be_written_changes_nothing() {
     let d = TempDir::new("no_rename_no_write");
@@ -943,7 +943,7 @@ fn a_refused_rename_over_a_file_that_cannot_be_written_changes_nothing() {
 /// A refused rename and a copy into the file that fails (its flush, after the copy of the old
 /// content was flushed): the file is damaged, so the whole new content (renamed so the staging
 /// sweep keeps it) and the copy of the old one stay, and the error names both.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_failed_copy_into_the_file_keeps_the_old_content_and_the_new() {
     let d = TempDir::new("no_rename_copy_fails_late");
@@ -963,7 +963,7 @@ fn a_failed_copy_into_the_file_keeps_the_old_content_and_the_new() {
     let _ = std::fs::remove_file(old);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_unavailable_recovery_name_leaves_the_destination_unchanged() {
     for original in [Some(ORIGINAL), Some(b"".as_slice()), None] {
@@ -994,7 +994,7 @@ fn an_unavailable_recovery_name_leaves_the_destination_unchanged() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_copied_recovery_file_survives_a_failed_overwrite_without_hard_links() {
     let d = TempDir::new("copied_recovery");
@@ -1014,7 +1014,7 @@ fn a_copied_recovery_file_survives_a_failed_overwrite_without_hard_links() {
     let _ = std::fs::remove_file(old);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_failed_copy_to_a_missing_destination_keeps_the_new_content_outside_the_sweep() {
     let d = TempDir::new("new_copy_recovery");
@@ -1072,7 +1072,7 @@ fn a_missing_destination_staged_beside_it_keeps_platform_creation_permissions() 
 /// A refused rename where a file already has the name the old content would be copied to: that
 /// file is left as it is, the file is not overwritten, and the staging file with the new content
 /// stays and is named.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_refused_rename_leaves_a_file_already_at_the_backup_name() {
     let d = TempDir::new("no_rename_backup_taken");
@@ -1092,7 +1092,7 @@ fn a_refused_rename_leaves_a_file_already_at_the_backup_name() {
 
 /// A refused rename where the old content cannot be copied aside (no flush works): the file is
 /// left as it was, and the staging file with the whole new content stays and is named.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_failed_copy_aside_keeps_the_file_and_the_staging_file() {
     let d = TempDir::new("no_rename_copy_fails");
@@ -1111,12 +1111,12 @@ fn a_failed_copy_aside_keeps_the_file_and_the_staging_file() {
 
 /// [`Faulty`] with a hook run after each file it creates, before each rename (the hook may answer
 /// the rename itself) and before each folder flush, and a log of those calls.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type CreatedHook<'a> = Box<dyn Fn(&Path, &File) + 'a>;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type RenamingHook<'a> = Box<dyn Fn(&Path, &Path) -> Option<io::Result<()>> + 'a>;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Hooked<'a> {
     inner: Faulty,
     log: std::cell::RefCell<Vec<String>>,
@@ -1133,7 +1133,7 @@ struct Hooked<'a> {
     unflushable_folders: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl<'a> Hooked<'a> {
     fn new(inner: Faulty) -> Self {
         Self {
@@ -1153,7 +1153,7 @@ impl<'a> Hooked<'a> {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl AtomicFs for Hooked<'_> {
     fn create_new(&self, path: &Path, permissions: NewFilePermissions) -> io::Result<File> {
         let file = self.inner.create_new(path, permissions)?;
@@ -1214,7 +1214,7 @@ fn the_copy_aside_is_kept_in_the_system_temporary_folder_on_windows() {
 /// A refused rename to a missing or empty file: the folder holding the new content is flushed
 /// before the file is created or overwritten, so a power loss during the copy leaves that content
 /// findable.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_recovery_folder_is_flushed_before_the_file_is_written() {
     for original in [None, Some(b"".as_slice())] {
@@ -1247,7 +1247,7 @@ fn the_recovery_folder_is_flushed_before_the_file_is_written() {
 /// A refused rename to a missing file that another writer locks as soon as it is created: the
 /// copy waits for the lock and then gives up, leaving that writer's file alone, and the new
 /// content stays and is named.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_created_file_is_locked_before_the_copy() {
     let d = TempDir::new("lock_created");
@@ -1303,7 +1303,7 @@ fn a_file_replaced_before_the_copy_is_not_overwritten() {
 
 /// A refused rename on a volume without hard links, where another writer could create the
 /// recovery name at any moment: the new content never replaces a file at that name.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_recovery_name_never_replaces_another_file() {
     let d = TempDir::new("recovery_no_replace");
@@ -1348,7 +1348,7 @@ fn the_recovery_name_never_replaces_another_file() {
 /// A folder that takes no staging file but lets the file be written: the content goes through the
 /// system's temporary folder, no rename is tried, and nothing is left there. A file that cannot be
 /// written either gets the folder's error, and a missing folder is still an error.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_folder_that_refuses_the_staging_file_still_saves() {
     let d = TempDir::new("no_stage");
@@ -1372,7 +1372,7 @@ fn a_folder_that_refuses_the_staging_file_still_saves() {
 
 /// A refused rename to a missing file that another writer creates first: that file stays as it
 /// is, and the new content stays and is named.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_file_created_first_by_another_writer_keeps_the_new_content() {
     let d = TempDir::new("created_first");
@@ -1395,7 +1395,7 @@ fn a_file_created_first_by_another_writer_keeps_the_new_content() {
 
 /// A refused rename to a missing file that another writer writes into as soon as this save
 /// creates it: that writer's content is not overwritten, and the new content stays and is named.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_created_file_another_writer_filled_is_not_overwritten() {
     let d = TempDir::new("filled_first");
@@ -1417,7 +1417,7 @@ fn a_created_file_another_writer_filled_is_not_overwritten() {
 
 /// A folder that refuses the staging file with `Unsupported` still saves through the system's
 /// temporary folder, as with any other refusal.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_folder_that_refuses_the_staging_file_as_unsupported_still_saves() {
     let d = TempDir::new("no_stage_unsupported");
@@ -1433,7 +1433,7 @@ fn a_folder_that_refuses_the_staging_file_as_unsupported_still_saves() {
 /// A refused rename where the destination was missing when the save started and another writer
 /// created it before the rename was refused: that file is not overwritten, and the new content
 /// stays and is named.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_file_created_before_the_refused_rename_is_not_overwritten() {
     let d = TempDir::new("created_before_refusal");
@@ -1514,7 +1514,7 @@ fn a_file_replaced_during_the_copy_fails_the_save() {
 
 /// A refused rename to a missing file whose folder cannot be flushed after the copy: the save
 /// fails, and the new content stays and is named.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_failed_flush_after_creating_the_file_keeps_the_new_content() {
     let d = TempDir::new("created_unflushed");
@@ -1532,7 +1532,7 @@ fn a_failed_flush_after_creating_the_file_keeps_the_new_content() {
 
 /// A refused rename where hard links fail, on a volume that cannot flush folders: the copies made
 /// for recovery are kept, and the file is written, whether it was empty or held content.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn copies_for_recovery_work_on_a_volume_without_folder_flushes() {
     for original in [b"".as_slice(), ORIGINAL] {
@@ -1603,7 +1603,7 @@ fn a_widened_stage_in_the_system_folder_is_made_owner_only_again() {
 
 /// A write callback that fails with `PermissionDenied`, for example on an input file it reads,
 /// does not make the destination look read-only.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_callback_permission_error_is_not_a_read_only_location() {
     let d = TempDir::new("callback_denied");
@@ -1645,7 +1645,7 @@ fn read_only_location_uses_the_kind_and_excludes_recovery_errors() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sweep_of_a_missing_folder_is_an_error() {
     let d = TempDir::new("sweep_missing");
@@ -1654,22 +1654,22 @@ fn sweep_of_a_missing_folder_is_an_error() {
 }
 
 /// The error a check gives for work canceled while the file was written.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug)]
 struct Canceled;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl std::fmt::Display for Canceled {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("canceled")
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl std::error::Error for Canceled {}
 
 /// A check that passes until `cancel` is set, then fails with [`Canceled`]; it counts its calls.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn cancel_check<'a>(cancel: &'a Cell<bool>, calls: &'a Cell<u32>) -> impl Fn(&Path) -> io::Result<()> + 'a {
     move |_| {
         calls.set(calls.get() + 1);
@@ -1677,7 +1677,7 @@ fn cancel_check<'a>(cancel: &'a Cell<bool>, calls: &'a Cell<u32>) -> impl Fn(&Pa
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_save_canceled_while_it_is_written_keeps_the_original() {
     let d = TempDir::new("checked_cancel");
@@ -1698,7 +1698,7 @@ fn a_save_canceled_while_it_is_written_keeps_the_original() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_refused_check_stops_the_save_before_anything_is_written() {
     let d = TempDir::new("checked_refused");
@@ -1720,7 +1720,7 @@ fn a_refused_check_stops_the_save_before_anything_is_written() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_save_canceled_while_the_rename_is_retried_keeps_the_original() {
     let d = TempDir::new("checked_retry");
@@ -1741,7 +1741,7 @@ fn a_save_canceled_while_the_rename_is_retried_keeps_the_original() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_refused_check_is_not_retried_as_a_held_file() {
     let d = TempDir::new("checked_no_retry");
@@ -1762,7 +1762,7 @@ fn a_refused_check_is_not_retried_as_a_held_file() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_new_file_canceled_before_its_copy_is_not_created() {
     let d = TempDir::new("checked_new_copy");
@@ -1781,7 +1781,7 @@ fn a_new_file_canceled_before_its_copy_is_not_created() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_checked_new_file_is_copied_where_hard_links_fail() {
     let d = TempDir::new("checked_new_copied");
@@ -1794,7 +1794,7 @@ fn a_checked_new_file_is_copied_where_hard_links_fail() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_checked_save_that_passes_replaces_the_file() {
     let d = TempDir::new("checked_pass");
@@ -1808,7 +1808,7 @@ fn a_checked_save_that_passes_replaces_the_file() {
     assert_no_temp(&d.0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_new_file_canceled_while_it_is_written_is_not_created() {
     let d = TempDir::new("checked_new_cancel");

@@ -34,7 +34,7 @@ impl ClipboardProbe {
     /// or when the thread can't be spawned: the app asks [`Clipboard::has`](crate::clipboard::Clipboard::has) in line instead.
     // vectorcraft: crates/ui-egui/src/clipboard_probe.rs:33 Probe::start
     pub fn start(make: Box<dyn FnOnce() -> Box<dyn ClipboardBackend> + Send>, mimes: Vec<&'static str>, wake: Wake) -> Option<Self> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return None;
         }
         let (wants, wanted_rx) = std::sync::mpsc::channel();

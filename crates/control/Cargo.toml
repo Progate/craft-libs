@@ -21,7 +21,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 # The loopback server is for desktop apps; the web app is driven through the page instead.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 # The request-line reader, the reply's result and the per-launch token generator, shared with servers
 # built on it (MIT OR Apache-2.0, ours).
 craft-control-protocol = { workspace = true }
@@ -41,7 +41,7 @@ craft-platform = { workspace = true }
 proptest = { workspace = true }
 tempfile = "3"
 
-[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dev-dependencies]
 # Reserve an unused control port without opening a listener, including between assertions.
 socket2 = "0.6.5"
 

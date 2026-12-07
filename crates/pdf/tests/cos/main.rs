@@ -1,6 +1,6 @@
 //! Tests of the `cos` feature, linked into one test binary. Not built for the web: proptest and
 //! the oracle processes are not there.
-#![cfg(all(feature = "cos", not(target_arch = "wasm32")))]
+#![cfg(all(feature = "cos", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 
 mod bounded_writer;
 mod corpus;

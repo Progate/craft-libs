@@ -812,11 +812,11 @@ const STRETCH_MIN: usize = 64 * 1024;
 
 /// The threads a read can use: rayon's, none on wasm32.
 fn threads() -> usize {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         rayon::current_num_threads()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         1
     }
@@ -879,12 +879,12 @@ fn split(text: &str, size: usize) -> Vec<&str> {
 
 /// `f` with each stretch and its number, in order, on several threads where there are any.
 fn each<T: Send>(stretches: &[&str], f: impl Fn(usize, &str) -> T + Sync) -> Vec<T> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         stretches.par_iter().enumerate().map(|(i, s)| f(i, s)).collect()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         stretches.iter().enumerate().map(|(i, s)| f(i, s)).collect()
     }

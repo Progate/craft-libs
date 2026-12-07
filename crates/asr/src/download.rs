@@ -313,12 +313,12 @@ impl Write for BoundedWriter<'_> {
 /// The HTTPS transport for model downloads, with a stalled-host guard. It is a plain
 /// [`Transport`]: the consent gate, the bounds and the verification live in [`download_with`],
 /// not here.
-#[cfg(all(feature = "download", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "download", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub struct HttpTransport {
     agent: ureq::Agent,
 }
 
-#[cfg(all(feature = "download", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "download", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 impl HttpTransport {
     pub fn new() -> Self {
         let agent = ureq::Agent::config_builder()
@@ -336,14 +336,14 @@ impl HttpTransport {
     }
 }
 
-#[cfg(all(feature = "download", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "download", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 impl Default for HttpTransport {
     fn default() -> Self {
         HttpTransport::new()
     }
 }
 
-#[cfg(all(feature = "download", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "download", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 impl Transport for HttpTransport {
     fn fetch(&self, url: &str, sink: &mut dyn Write) -> Result<(), TransportError> {
         let mut response = self.agent.get(url).call().map_err(|error| TransportError::new(error.to_string()))?;

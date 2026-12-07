@@ -6,7 +6,7 @@ use super::*;
 
 const NAMES: LogNames = LogNames::new("photocraft");
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn temp_dir(tag: &str) -> PathBuf {
     use std::sync::atomic::{AtomicUsize, Ordering};
     static N: AtomicUsize = AtomicUsize::new(0);
@@ -15,7 +15,7 @@ fn temp_dir(tag: &str) -> PathBuf {
     d
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read(path: &Path) -> String {
     std::fs::read_to_string(path).expect("read log")
 }
@@ -178,7 +178,7 @@ fn records_from_many_threads_are_whole_lines() {
 }
 
 // Each start shifts app.log to app.1.log and app.2.log; while another instance holds the owner lock, a start writes app-<pid>.log and leaves the chain alone.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn rotation_keeps_previous_logs_and_a_running_instance_log() {
     let dir = temp_dir("rotate");
@@ -346,7 +346,7 @@ fn attaching_to_an_unusable_directory_reports_an_error_and_keeps_logging() {
 // A clock far past chrono's year range keeps its full year through the 400-year cycle, never a
 // reset to the epoch. Windows' SystemTime holds only up to about year 30828, so the test runs on
 // the other native targets.
-#[cfg(all(not(windows), not(target_arch = "wasm32")))]
+#[cfg(all(not(windows), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn timestamps_far_past_year_9999_keep_their_full_year() {
     use std::time::Duration;
@@ -369,7 +369,7 @@ fn a_line_carries_time_level_thread_target_and_message() {
 
 // The logger applies its filter before anything is kept: a record logged before the directory is
 // known reaches the file first, a filtered-out record never does, and later records follow.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_logger_filters_records_and_writes_them_to_the_attached_file() {
     use log::Log;
@@ -399,7 +399,7 @@ fn the_logger_filters_records_and_writes_them_to_the_attached_file() {
 
 // A run that hands its log over to the instance it starts in its place (a restart) keeps running,
 // yet the new instance rotates that run's log to app.1.log instead of writing app-<pid>.log.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_handed_over_log_rotates_on_the_next_start() {
     use log::Log;
@@ -435,7 +435,7 @@ fn a_handed_over_log_rotates_on_the_next_start() {
 // A side-by-side instance that hands over keeps its pid log's lock, so another start does not prune
 // that log while it is written, and a replacement with the same pid (a Unix restart) appends to
 // the log instead of truncating the failed run's records.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_restart_under_the_same_pid_keeps_the_instance_log() {
     use log::Log;
@@ -478,7 +478,7 @@ fn a_restart_under_the_same_pid_keeps_the_instance_log() {
 
 // Another process's instance log whose lock is released for an `exec` restart, marked by its
 // restart marker, is not pruned before the replacement reopens it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn pruning_keeps_another_instance_log_that_is_restarting() {
     let dir = temp_dir("prune-restarting");
@@ -507,7 +507,7 @@ fn pruning_keeps_another_instance_log_that_is_restarting() {
 // A fresh start whose pid matches a finished instance's log (the operating system reused the pid)
 // starts that log over instead of appending to an unrelated run; so does a start after a
 // hand-over that was taken back.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_reused_pid_starts_its_instance_log_over() {
     use log::Log;
@@ -573,7 +573,7 @@ fn a_reused_pid_starts_its_instance_log_over() {
 // A restart whose marker could not be written, or holds no process identity (what a hand-over
 // writes where `process_start` is `None`), starts a new instance log but keeps the earlier run's
 // records in `<stem>-<pid>.<n>.log`, which pruning counts like other finished logs.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_restart_without_a_trusted_marker_keeps_the_earlier_records() {
     use log::Log;
@@ -636,7 +636,7 @@ fn a_restart_without_a_trusted_marker_keeps_the_earlier_records() {
 
 // The log a start has just moved aside is kept when pruning, even against archives with newer or
 // equal modification times; an older archive is removed instead.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn pruning_keeps_the_new_archive_when_modification_times_tie() {
     let dir = temp_dir("archive-ties");
@@ -674,7 +674,7 @@ fn pruning_keeps_the_new_archive_when_modification_times_tie() {
 // An instance log whose lock another logger in this process holds is not opened by a second
 // logger: the start reports file logging unavailable, and the file is neither moved aside nor
 // truncated under the first logger.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_held_instance_log_is_not_shared_with_a_second_logger() {
     let dir = temp_dir("held-instance");
@@ -699,7 +699,7 @@ fn a_held_instance_log_is_not_shared_with_a_second_logger() {
 }
 
 // A logger that already writes its instance log and attaches again keeps writing to that file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn reattaching_an_instance_log_keeps_writing_to_it() {
     use log::Log;
@@ -718,7 +718,7 @@ fn reattaching_an_instance_log_keeps_writing_to_it() {
 
 // A logger whose instance log is in one directory and that fails to attach the held instance log
 // of another directory switches to standard error only.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_held_instance_log_elsewhere_ends_file_logging() {
     let (one, two) = (temp_dir("held-elsewhere-a"), temp_dir("held-elsewhere-b"));
@@ -748,7 +748,7 @@ fn a_held_instance_log_elsewhere_ends_file_logging() {
 }
 
 // A sink reports that it did not install a file that is already capped.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn attaching_a_capped_file_reports_it() {
     let dir = temp_dir("attach-capped");
@@ -787,7 +787,7 @@ fn a_read_only_log_moved_aside_is_dated_now() {
 
 // An earlier run's log that a start can only append to is full when it ends with the cap note,
 // or when this run's first record would take it past the cap, with or without a note.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_full_append_fallback_reports_file_logging_unavailable() {
     let dir = temp_dir("capped-fallback");
@@ -811,7 +811,7 @@ fn a_full_append_fallback_reports_file_logging_unavailable() {
 
 // A temporary copy left by a run that stopped during the copy fallback does not block the next
 // copy to the same archive name.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_leftover_temporary_copy_does_not_block_archiving() {
     let dir = temp_dir("leftover-tmp");
@@ -827,7 +827,7 @@ fn a_leftover_temporary_copy_does_not_block_archiving() {
 }
 
 // A file appended to counts the bytes it already holds toward the size cap.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_appended_file_counts_its_bytes_toward_the_cap() {
     let dir = temp_dir("append-cap");
@@ -844,7 +844,7 @@ fn an_appended_file_counts_its_bytes_toward_the_cap() {
 
 // A file capped by an earlier run gets no second cap note when a restart attaches it again, even
 // when one oversized line capped it well below the size cap; a file below the cap still appends.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_capped_file_stays_capped_after_a_restart() {
     let dir = temp_dir("restart-capped");
@@ -953,7 +953,7 @@ fn a_capped_file_stays_capped_after_a_restart() {
 
 // A restart that fails to start the replacement takes the owner lock back, so the next start
 // writes its own pid log and leaves this run's live log in place.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_failed_restart_takes_the_log_back() {
     let dir = temp_dir("take-back");

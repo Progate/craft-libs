@@ -47,7 +47,7 @@ pub trait Provider: Send {
 /// Ollama (`http://localhost:11434/v1`), LM Studio, Groq, OpenRouter…
 /// The token is a plain string — storage (OS keyring, settings file) is
 /// the app's choice, and it is never logged or echoed into errors.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct OpenAiCompat {
     /// Base URL ending at the API root, e.g. `https://api.openai.com/v1`.
     pub endpoint: String,
@@ -57,7 +57,7 @@ pub struct OpenAiCompat {
     pub model: String,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl OpenAiCompat {
     pub fn new(endpoint: impl Into<String>, token: Option<String>, model: impl Into<String>) -> Self {
         Self { endpoint: endpoint.into(), token, model: model.into() }
@@ -91,7 +91,7 @@ impl OpenAiCompat {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Provider for OpenAiCompat {
     fn name(&self) -> String {
         format!("{} ({})", self.model, self.endpoint)
@@ -173,7 +173,7 @@ impl Provider for OpenAiCompat {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use super::*;
 

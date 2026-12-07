@@ -52,11 +52,11 @@ pub struct Limits {
     pub text: usize,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MIB: usize = 1 << 20;
 
 impl Default for Limits {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn default() -> Self {
         Limits {
             input: 512 * MIB,
@@ -76,7 +76,7 @@ impl Default for Limits {
         }
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn default() -> Self {
         Limits {
             input: 256 << 20,

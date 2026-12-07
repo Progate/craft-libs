@@ -85,14 +85,14 @@ mod draws {
     const INLINE: &str = "BI /W 1 /H 1 /CS /CMYK /BPC 8 /F /AHx ID 000000FF> EI";
     const INLINE_CS0: &str = "BI /W 1 /H 1 /CS /CS0 /BPC 8 /F /AHx ID 000000FF> EI";
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn an_image_xobject_reports_the_default_of_each_draw() {
         assert_eq!(draw("/Im0 Do /Fm0 Do /Im0 Do", "/Im0 Do"), [false, true, false]);
     }
 
-    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+    #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
     fn inline_images_report_the_default_of_each_draw() {
         // A device space named directly, and one named by a `/ColorSpace` resource.
         for inline in [INLINE, INLINE_CS0] {
