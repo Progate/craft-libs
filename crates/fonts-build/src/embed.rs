@@ -86,7 +86,7 @@ fn checked_face(manifest: &Path, dir: &Path, root: &Path, entry: ManifestEntry, 
 
 /// Whether the build script is building for wasm32 (web builds usually embed fewer faces).
 pub fn target_is_wasm() -> bool {
-    std::env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|arch| arch == "wasm32")
+    std::env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|arch| arch == "wasm32") && std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "unknown")
 }
 
 type Filter = Box<dyn Fn(&ManifestEntry) -> bool>;
