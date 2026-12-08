@@ -181,7 +181,9 @@ fn linux_cjk_files(region: Cjk) -> Vec<PathBuf> {
 
 /// File names ([`file_names`] form) of the faces that cover a CJK region, most preferred first:
 /// the region's Noto and Source Han faces (single fonts and the all-region collections), then
-/// the region's other common faces.
+/// the region's other common faces, and last its monospaced Noto Sans Mono CJK face. A Mono CJK
+/// face has every region's characters (Hangul, Simplified and Traditional Han, kana), so a system
+/// with only Noto Sans Mono CJK JP besides a Japanese subset font still draws them all.
 fn cjk_file_names(region: Cjk) -> &'static [&'static str] {
     use Cjk::*;
     match region {
@@ -197,10 +199,19 @@ fn cjk_file_names(region: Cjk) -> &'static [&'static str] {
             "ipapgothic",
             "ipag",
             "takaopgothic",
+            "notosansmonocjkjp",
         ],
-        Simplified => {
-            &["notosanssc", "notosanscjksc", "sourcehansanssc", "sourcehansanscn", "notosanscjk", "sourcehansans", "notoserifsc", "notoserifcjksc"]
-        }
+        Simplified => &[
+            "notosanssc",
+            "notosanscjksc",
+            "sourcehansanssc",
+            "sourcehansanscn",
+            "notosanscjk",
+            "sourcehansans",
+            "notoserifsc",
+            "notoserifcjksc",
+            "notosansmonocjksc",
+        ],
         Traditional => &[
             "notosanstc",
             "notosanscjktc",
@@ -212,8 +223,20 @@ fn cjk_file_names(region: Cjk) -> &'static [&'static str] {
             "sourcehansans",
             "notoseriftc",
             "notoserifcjktc",
+            "notosansmonocjktc",
+            "notosansmonocjkhk",
         ],
-        Korean => &["notosanskr", "notosanscjkkr", "sourcehansanskr", "notosanscjk", "sourcehansans", "notoserifkr", "notoserifcjkkr", "nanumgothic"],
+        Korean => &[
+            "notosanskr",
+            "notosanscjkkr",
+            "sourcehansanskr",
+            "notosanscjk",
+            "sourcehansans",
+            "notoserifkr",
+            "notoserifcjkkr",
+            "nanumgothic",
+            "notosansmonocjkkr",
+        ],
     }
 }
 
@@ -611,6 +634,7 @@ mod tests {
                 "/usr/share/fonts/opentype/noto/NotoSansJP-Regular.otf",
                 "/usr/share/fonts/opentype/noto/NotoSansJP-Bold.otf",
                 "/usr/share/fonts/noto/NotoSansCJK-Regular.ttc",
+                "/usr/share/fonts/opentype/noto/NotoSansMonoCJKjp-Regular.otf",
             ])
         );
         assert_eq!(
@@ -618,5 +642,25 @@ mod tests {
             paths(&["/usr/share/fonts/opentype/noto/NotoSansSC-Regular.otf", "/usr/share/fonts/noto/NotoSansCJK-Regular.ttc"])
         );
         assert_eq!(cjk_candidates(Cjk::Korean, &listing), paths(&["/usr/share/fonts/noto/NotoSansCJK-Regular.ttc"]));
+    }
+
+    /// BrowserOS's system fonts: a Japanese subset font and Noto Sans Mono CJK JP. Hangul is
+    /// looked up in the Korean region first, then the others; the Mono CJK face is reached.
+    #[test]
+    fn hangul_reaches_the_mono_cjk_face_after_the_japanese_subset() {
+        let listing: Vec<PathBuf> =
+            ["/usr/share/fonts/opentype/noto/NotoSansJP-Regular.otf", "/usr/share/fonts/opentype/noto/NotoSansMonoCJKjp-Regular.otf"]
+                .iter()
+                .map(PathBuf::from)
+                .collect();
+        let mut found = Vec::new();
+        for region in [Cjk::Korean, Cjk::Korean, Cjk::Traditional, Cjk::Simplified, Cjk::Japanese] {
+            for path in cjk_candidates(region, &listing) {
+                if !found.contains(&path) {
+                    found.push(path);
+                }
+            }
+        }
+        assert_eq!(found, listing);
     }
 }
