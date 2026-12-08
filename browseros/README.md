@@ -32,7 +32,7 @@ wasm32 をブラウザーとして扱う判定に `CARGO_CFG_TARGET_OS == "unkno
 
 UI の書体の足りない字を探す係（`crates/ui-contract/src/fonts/on_demand/files.rs`）は、CJK の書体を Linux では決まったパスの一覧と
 `fc-match` で探す。BrowserOS には fontconfig が無く、書体は `/usr/share/fonts/opentype/noto/NotoSansJP-Regular.otf` のように一覧に無い
-名前で置かれる。そこで、書体のフォルダーにあるファイルを名前（`NotoSansJP`・`NotoSansCJK`・`SourceHanSans` など、地域ごと）でも候補に足す。
+名前で置かれる。そこで、書体のフォルダーにあるファイルを名前（`NotoSansJP`・`NotoSansCJK`・`SourceHanSans` など、地域ごと）でも候補に足す。地域の書体の最後には Noto Sans Mono CJK を置く（全地域の字を持つので、日本語の部分集合の書体しか無い世界でもハングルや簡体字を描ける）。
 
 ## 上流に合わせて上げるとき
 
