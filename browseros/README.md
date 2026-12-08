@@ -28,6 +28,12 @@ wasm32 をブラウザーとして扱う判定に `CARGO_CFG_TARGET_OS == "unkno
 - `crates/dwg/build.rs`: DWG を読む係（`no_dwg_bridge`）を外すのはブラウザーの wasm だけにする
 - `crates/fonts-build/src/embed.rs` の `target_is_wasm()`: 焼き込む書体を減らすのはブラウザーの wasm だけにする
 
+### fontconfig の無い Linux で CJK の書体を探す
+
+UI の書体の足りない字を探す係（`crates/ui-contract/src/fonts/on_demand/files.rs`）は、CJK の書体を Linux では決まったパスの一覧と
+`fc-match` で探す。BrowserOS には fontconfig が無く、書体は `/usr/share/fonts/opentype/noto/NotoSansJP-Regular.otf` のように一覧に無い
+名前で置かれる。そこで、書体のフォルダーにあるファイルを名前（`NotoSansJP`・`NotoSansCJK`・`SourceHanSans` など、地域ごと）でも候補に足す。
+
 ## 上流に合わせて上げるとき
 
 アプリの取り込みで craft-libs の rev が変わったら、storytold の その rev を該当するブランチに merge し（rebase しない）、

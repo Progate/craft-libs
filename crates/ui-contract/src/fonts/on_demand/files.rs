@@ -169,7 +169,58 @@ fn linux_cjk_files(region: Cjk) -> Vec<PathBuf> {
     {
         with_host.push(font);
     }
+    // A system without fontconfig (BrowserOS) keeps its faces under other names and folders:
+    // the region's faces found by file name in the font folders.
+    for font in cjk_candidates(region, listing()) {
+        if !with_host.contains(&font) {
+            with_host.push(font);
+        }
+    }
     with_host
+}
+
+/// File names ([`file_names`] form) of the faces that cover a CJK region, most preferred first:
+/// the region's Noto and Source Han faces (single fonts and the all-region collections), then
+/// the region's other common faces.
+fn cjk_file_names(region: Cjk) -> &'static [&'static str] {
+    use Cjk::*;
+    match region {
+        Japanese => &[
+            "notosansjp",
+            "notosanscjkjp",
+            "sourcehansansjp",
+            "notosanscjk",
+            "sourcehansans",
+            "notoserifjp",
+            "notoserifcjkjp",
+            "ipagothic",
+            "ipapgothic",
+            "ipag",
+            "takaopgothic",
+        ],
+        Simplified => {
+            &["notosanssc", "notosanscjksc", "sourcehansanssc", "sourcehansanscn", "notosanscjk", "sourcehansans", "notoserifsc", "notoserifcjksc"]
+        }
+        Traditional => &[
+            "notosanstc",
+            "notosanscjktc",
+            "notosanshk",
+            "notosanscjkhk",
+            "sourcehansanstc",
+            "sourcehansanstw",
+            "notosanscjk",
+            "sourcehansans",
+            "notoseriftc",
+            "notoserifcjktc",
+        ],
+        Korean => &["notosanskr", "notosanscjkkr", "sourcehansanskr", "notosanscjk", "sourcehansans", "notoserifkr", "notoserifcjkkr", "nanumgothic"],
+    }
+}
+
+/// Font files among `files` that may cover `region`, most preferred first. Pure, so tests pass
+/// their own listing.
+fn cjk_candidates(region: Cjk, files: &[PathBuf]) -> Vec<PathBuf> {
+    named(cjk_file_names(region), files)
 }
 
 /// Broad-coverage fonts tried after every region's own: they cover Han, kana and Hangul but
@@ -408,7 +459,12 @@ fn file_key(path: &Path) -> Option<(String, &str, u8)> {
 /// Font files among `files` that may cover `script`, most preferred first. Pure, so tests
 /// pass their own listing.
 pub(super) fn candidates(script: &str, files: &[PathBuf]) -> Vec<PathBuf> {
-    let names = file_names(script);
+    named(file_names(script), files)
+}
+
+/// Font files among `files` whose name is one of `names` ([`file_names`] form), in the order of
+/// `names`, the regular face of a name first.
+fn named(names: &[&str], files: &[PathBuf]) -> Vec<PathBuf> {
     let mut ranked: Vec<(usize, u8, &PathBuf)> = files
         .iter()
         .filter_map(|path| {
@@ -528,5 +584,39 @@ mod fontconfig {
         }
         let bytes = std::fs::read(&path).ok()?;
         sample.chars().all(|c| covering_face(&bytes, c).is_some()).then(|| path.canonicalize().unwrap_or(path))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn paths(list: &[&str]) -> Vec<PathBuf> {
+        list.iter().map(PathBuf::from).collect()
+    }
+
+    #[test]
+    fn cjk_candidates_find_the_region_faces_by_file_name() {
+        let listing = paths(&[
+            "/usr/share/fonts/opentype/noto/NotoSansJP-Bold.otf",
+            "/usr/share/fonts/opentype/noto/NotoSansJP-Regular.otf",
+            "/usr/share/fonts/opentype/noto/NotoSansMonoCJKjp-Regular.otf",
+            "/usr/share/fonts/opentype/noto/NotoSansSC-Regular.otf",
+            "/usr/share/fonts/truetype/twemoji/TwemojiMozilla.ttf",
+            "/usr/share/fonts/noto/NotoSansCJK-Regular.ttc",
+        ]);
+        assert_eq!(
+            cjk_candidates(Cjk::Japanese, &listing),
+            paths(&[
+                "/usr/share/fonts/opentype/noto/NotoSansJP-Regular.otf",
+                "/usr/share/fonts/opentype/noto/NotoSansJP-Bold.otf",
+                "/usr/share/fonts/noto/NotoSansCJK-Regular.ttc",
+            ])
+        );
+        assert_eq!(
+            cjk_candidates(Cjk::Simplified, &listing),
+            paths(&["/usr/share/fonts/opentype/noto/NotoSansSC-Regular.otf", "/usr/share/fonts/noto/NotoSansCJK-Regular.ttc"])
+        );
+        assert_eq!(cjk_candidates(Cjk::Korean, &listing), paths(&["/usr/share/fonts/noto/NotoSansCJK-Regular.ttc"]));
     }
 }
