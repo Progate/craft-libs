@@ -26,10 +26,10 @@
 //! assert_eq!(store.get("main"), Some(opened));
 //! ```
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod legacy;
 mod store;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use store::write_pending;
 pub use store::{FILE_NAME, MAIN, Pending, ReadOnly, SCHEMA_VERSION, Store};

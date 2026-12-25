@@ -100,7 +100,7 @@ pub struct Probe {
     pub platform_config_dir: Option<PathBuf>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Default for Probe {
     fn default() -> Self {
         Self {
@@ -112,7 +112,7 @@ impl Default for Probe {
 }
 
 /// A browser has no environment, executable or config folder.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl Default for Probe {
     fn default() -> Self {
         Self { env: Box::new(|_| None), exe_dir: None, platform_config_dir: None }
@@ -168,7 +168,7 @@ fn resolve_checked(
         Location::Auto => {}
     }
     // A browser has no folders: the store keeps its files in `LocalStorageFiles`.
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Resolved::new(None, Rule::Memory);
     }
     let var = env_var_name(app_id);
@@ -205,13 +205,13 @@ fn resolve_checked(
 
 /// Creates `dir` and proves a file can be written in it: a folder can exist and still be read-only.
 fn ensure_writable(dir: &Path) -> std::io::Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::fs::create_dir_all(dir)?;
         crate::recovery::check_writable(dir)
     }
     // Only `Location::Auto` asks, and a browser resolves it to memory before any folder is judged.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = dir;
         Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "a browser has no folders"))
@@ -258,11 +258,11 @@ fn bundle_parent(exe_dir: &Path) -> Option<&Path> {
 
 /// The platform cache folder for `app_id` (`%LOCALAPPDATA%` on Windows, so it does not roam).
 pub fn cache_dir(app_id: &str) -> Option<PathBuf> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         dirs::cache_dir().map(|d| d.join(app_id))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = app_id;
         None
@@ -271,11 +271,11 @@ pub fn cache_dir(app_id: &str) -> Option<PathBuf> {
 
 /// The platform data folder for `app_id`, for recovery files and other non-settings state.
 pub fn data_dir(app_id: &str) -> Option<PathBuf> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         dirs::data_local_dir().map(|d| d.join(app_id))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = app_id;
         None

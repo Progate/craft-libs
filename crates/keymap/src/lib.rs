@@ -145,7 +145,7 @@ mod commands;
 pub mod editor;
 #[cfg(feature = "egui")]
 pub mod egui;
-#[cfg(all(feature = "global", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "global", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod global;
 pub mod import;
 pub mod keymap;

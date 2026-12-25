@@ -53,25 +53,25 @@ pub fn run(ctx: &Context, request: &OpenRequest) -> Result<(), String> {
                 crate::runtime::egui::output::open_same_tab(ctx, url);
                 return Ok(());
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if let Some(opener) = crate::runtime::egui::output::installed_links(ctx) {
                 return opener(url);
             }
             craft_platform::open::open_external(url)
         }
         OpenRequest::File(path) => {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 craft_platform::open::open_file(path)
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 let _ = path;
                 Err("Opening files is unavailable on this platform".to_owned())
             }
         }
         OpenRequest::Reveal(path) => {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 let ctx = ctx.clone();
                 let request = request.clone();
@@ -87,7 +87,7 @@ pub fn run(ctx: &Context, request: &OpenRequest) -> Result<(), String> {
                     .map(|_| ())
                     .map_err(|error| error.to_string())
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 let _ = path;
                 Err("Revealing files is unavailable on this platform".to_owned())

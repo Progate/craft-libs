@@ -32,7 +32,7 @@
 pub mod frame;
 #[cfg(feature = "gpu")]
 pub mod gpu;
-#[cfg(all(test, feature = "gpu", not(target_arch = "wasm32")))]
+#[cfg(all(test, feature = "gpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod gpu_tests;
 pub mod paint;
 pub mod summary;

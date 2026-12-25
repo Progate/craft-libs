@@ -1035,7 +1035,7 @@ fn id_salt(opts: &SaveOptions) -> u64 {
     match &opts.id_entropy {
         Some(entropy) => fnv1a(FNV_OFFSET, entropy),
         None => {
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             if let Some(salt) = browser_salt() {
                 return salt;
             }
@@ -1047,7 +1047,7 @@ fn id_salt(opts: &SaveOptions) -> u64 {
 /// One byte from one `Math.random` draw: the draw (in [0, 1)) scaled to [0, 256), integer part
 /// taken. The quotient is in [0, 256), so a saturating cast never wraps; a NaN or infinite draw
 /// (which a conforming engine never returns) folds in as 0. No input can panic here.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn draw_byte(random: f64) -> u8 {
     (random * 256.0).floor().rem_euclid(256.0) as u8
 }
@@ -1056,7 +1056,7 @@ fn draw_byte(random: f64) -> u8 {
 /// FNV-1a exactly like the Web Crypto bytes, so all sixteen bytes of the fold carry entropy from
 /// the draws. Pure and platform-independent, so the native test target can exercise it; on wasm
 /// each draw comes from `Math.random`.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn salt_from_draws(draws: &[f64; 16]) -> u64 {
     let mut bytes = [0u8; 16];
     for (byte, draw) in bytes.iter_mut().zip(draws) {
@@ -1073,7 +1073,7 @@ fn salt_from_draws(draws: &[f64; 16]) -> u64 {
 /// where neither is reachable does the caller fall back to its `RandomState` salt, whose keys are
 /// fixed at compile time on `wasm32-unknown-unknown` — the state before browser entropy was wired
 /// in.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn browser_salt() -> Option<u64> {
     use wasm_bindgen::JsCast;
     let crypto = js_sys::Reflect::get(&js_sys::global(), &wasm_bindgen::JsValue::from_str("crypto"))
@@ -1139,7 +1139,7 @@ mod tests {
     }
 
     // Not built for the web: proptest is a dev-dependency of the other targets only.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     use proptest::prelude::*;
 
     #[test]
@@ -1565,7 +1565,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     proptest! {
         #[test]
         fn any_finite_real_round_trips(r in proptest::num::f64::NORMAL | proptest::num::f64::SUBNORMAL | proptest::num::f64::ZERO) {

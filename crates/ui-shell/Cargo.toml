@@ -44,7 +44,7 @@ craft-svg = { workspace = true, features = ["draw"] }
 web-time = "1.1"
 
 # `embed::before_ui` takes the root window's handle (eframe's `Frame`).
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 raw-window-handle = "0.6"
 # `app::run` moves the root window to its saved position; `embed::listed_monitors` reads each winit monitor's
 # `HMONITOR` value on Windows.

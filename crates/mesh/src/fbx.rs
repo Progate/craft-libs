@@ -374,7 +374,7 @@ fn array(t: u8, raw: &[u8]) -> Prop {
 /// inflated on this thread. The values keep the arrays' order. Inflating stops at a failing array;
 /// the error is the first by order, with the array's index.
 fn inflate_all(arrays: &[Packed<'_>], parallel_from: usize, left: usize) -> std::result::Result<Vec<Prop>, (usize, crate::Error)> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         use std::sync::atomic::{AtomicUsize, Ordering};
@@ -409,7 +409,7 @@ fn inflate_all(arrays: &[Packed<'_>], parallel_from: usize, left: usize) -> std:
             return Ok(values);
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (parallel_from, left);
     let mut values = Vec::with_capacity(arrays.len());
     for (i, a) in arrays.iter().enumerate() {

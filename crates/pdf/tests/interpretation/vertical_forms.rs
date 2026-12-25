@@ -204,8 +204,8 @@ fn glyphs_with(pdf: &[u8], face: &[u8], settings: InterpreterSettings) -> Vec<u3
 /// (0x1EE7, an old Japanese document's column, PdfCraft #7167), draws the substitute's vertical
 /// glyph; by its horizontal CID, 686 (0x02AE), the ordinary one. The substitute's lookup is read
 /// as the fixture writes it, as a format 2 list, and as a format 1 delta in an extension lookup.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn a_vertical_cid_draws_the_substitutes_vertical_glyph() {
     let bracket = glyph('「');
     let a = glyph('A');
@@ -232,8 +232,8 @@ fn a_vertical_cid_draws_the_substitutes_vertical_glyph() {
 /// A face whose vertical forms are under `vrt2` alone substitutes them too; a face with no
 /// vertical substitution, or one whose `vert` covers other glyphs, draws the character's
 /// ordinary glyph, as before.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn a_face_without_a_vertical_glyph_draws_the_ordinary_one() {
     let (bracket, a, comma) = (glyph('「'), glyph('A'), glyph('、'));
     let vrt2 = with_table(TINY_GLYF, b"GSUB", Some(&gsub(b"vrt2", bracket, a, Subtable::List)));
@@ -248,8 +248,8 @@ fn a_face_without_a_vertical_glyph_draws_the_ordinary_one() {
 
 /// A language system may list `vert` only as its required feature (`requiredFeatureIndex`, with
 /// no optional features): its lookups apply too, and `kana`'s before `DFLT`'s.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn a_vert_feature_the_language_system_requires_applies() {
     let (bracket, a, comma) = (glyph('「'), glyph('A'), glyph('、'));
     // `kana` requires feature 1 and lists no optional features; `DFLT` lists feature 0.
@@ -262,8 +262,8 @@ fn a_vert_feature_the_language_system_requires_applies() {
 /// A script that exists but lists no vertical feature does not end the search: when `kana`, the
 /// collection's script, lists a horizontal feature only, `DFLT`'s `vert` applies; when `DFLT`
 /// lists none either, the `vert` of any script does.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn a_script_without_a_vertical_feature_leaves_it_to_the_next() {
     let (bracket, a, comma) = (glyph('「'), glyph('A'), glyph('、'));
     let (hkna, vert): (&[u16], &[u16]) = (&[0xFFFF, 1, 0], &[0xFFFF, 1, 1]);
@@ -281,8 +281,8 @@ fn a_script_without_a_vertical_feature_leaves_it_to_the_next() {
 /// older UCS-2 CMaps name: `UniJIS-UCS2-V` picks 8279 for U+201C, while `UniJIS-UTF16-V` keeps
 /// 108. 8279, through that CMap or as an `Identity-H` CID, is a vertical form; 108 is not. The
 /// fixture's `cmap` is replaced by one that draws “ with the glyph its own `vert` substitutes.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn a_vertical_cid_only_the_ucs2_cmaps_name_draws_the_vertical_glyph() {
     let (quote, vertical) = (glyph('「'), vertical_bracket());
     let face = with_table(TINY_GLYF, b"cmap", Some(&cmap('\u{201C}', quote)));
@@ -298,8 +298,8 @@ fn a_vertical_cid_only_the_ucs2_cmaps_name_draws_the_vertical_glyph() {
 
 /// A caller's CMap resolver may have the UCS-2 CMaps and not the UTF-16 ones: the UCS-2 pair
 /// alone then tells the vertical forms from the horizontal ones.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn the_ucs2_cmaps_alone_tell_the_vertical_forms() {
     use hayro_cmap::CMapName;
     let (bracket, vertical) = (glyph('「'), vertical_bracket());

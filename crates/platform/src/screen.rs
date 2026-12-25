@@ -92,12 +92,12 @@ impl Drop for CaptureHandle {
 /// web the browser's EyeDropper picks the one colour; the browser has no threads, so its promise
 /// settles on the page's event loop instead of a worker.
 pub fn capture(scale: f32, wake: Wake) -> CaptureHandle {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = scale;
         web::capture(wake)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         spawn(wake, move |stop| run(stop, scale))
     }
@@ -106,13 +106,13 @@ pub fn capture(scale: f32, wake: Wake) -> CaptureHandle {
 /// Whether the browser has the EyeDropper API. The runtime's install sets `Caps::SCREEN_CAPTURE` from it, so the
 /// picker's button shows only where a pick can work. Native builds take the capability from `Caps::native`; a session
 /// without a display answers [`ScreenError::Unsupported`] at its first capture.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn available() -> bool {
     web::available()
 }
 
 /// Runs `job` on the capture thread and calls `wake` after its result is queued.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn(wake: Wake, job: impl FnOnce(&AtomicBool) -> Result<Capture, ScreenError> + Send + 'static) -> CaptureHandle {
     let stop = Arc::new(AtomicBool::new(false));
     let (tx, rx) = std::sync::mpsc::channel();
@@ -130,24 +130,24 @@ fn spawn(wake: Wake, job: impl FnOnce(&AtomicBool) -> Result<Capture, ScreenErro
     CaptureHandle { stop, result: rx }
 }
 
-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn run(stop: &AtomicBool, scale: f32) -> Result<Capture, ScreenError> {
     backend::capture(stop, scale)
 }
 
-#[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_arch = "wasm32")))]
+#[cfg(not(any(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))), all(target_arch = "wasm32", target_os = "unknown"))))]
 fn run(stop: &AtomicBool, _scale: f32) -> Result<Capture, ScreenError> {
     backend::capture(stop).map(Capture::Images)
 }
 
 /// The scale a monitor image gets: the app's native pixels per point, or 1 when it has none.
-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn usable_scale(scale: f32) -> f32 {
     if scale.is_finite() && scale > 0.0 { scale } else { 1.0 }
 }
 
 /// The portal's `PickColor` answer as sRGB, `Failed` when a channel is outside 0 to 1.
-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn picked_color(rgb: [f64; 3]) -> Result<Capture, ScreenError> {
     if rgb.iter().any(|v| !v.is_finite() || !(0.0..=1.0).contains(v)) {
         return Err(ScreenError::Failed("the desktop color picker returned an invalid color".into()));
@@ -156,7 +156,7 @@ fn picked_color(rgb: [f64; 3]) -> Result<Capture, ScreenError> {
 }
 
 /// The browser EyeDropper's `sRGBHex` answer, `#rrggbb`, as sRGB, 0 to 1 each. `None` for any other text.
-#[cfg(any(test, all(target_arch = "wasm32", feature = "browser")))]
+#[cfg(any(test, all(all(target_arch = "wasm32", target_os = "unknown"), feature = "browser")))]
 fn eyedropper_color(hex: &str) -> Option<[f32; 3]> {
     let digits = hex.strip_prefix('#')?;
     // `from_str_radix` accepts a leading '+', so require plain hex digits first.
@@ -168,7 +168,7 @@ fn eyedropper_color(hex: &str) -> Option<[f32; 3]> {
 }
 
 /// The colour in the portal's `PickColor` answer, a `(ddd)` structure; `None` for a value of another shape.
-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn portal_color(value: &zbus::zvariant::Value<'_>) -> Option<[f64; 3]> {
     use zbus::zvariant::Value;
     match value {
@@ -184,11 +184,11 @@ fn portal_color(value: &zbus::zvariant::Value<'_>) -> Option<[f64; 3]> {
 pub const MAX_PIXELS: usize = 64 * 1024 * 1024;
 
 /// The most monitors one capture covers.
-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows))]
+#[cfg(any(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))), target_os = "macos", windows))]
 const MAX_MONITORS: usize = 16;
 
 /// Pixel count of a `width` x `height` image, within `1..=MAX_PIXELS`.
-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows, test))]
+#[cfg(any(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))), target_os = "macos", windows, test))]
 fn pixel_count(width: usize, height: usize) -> Result<usize, ScreenError> {
     width
         .checked_mul(height)
@@ -197,7 +197,7 @@ fn pixel_count(width: usize, height: usize) -> Result<usize, ScreenError> {
 }
 
 /// Adds one image's pixels to the running total of a capture; the sum stays within `MAX_PIXELS`.
-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows))]
+#[cfg(any(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))), target_os = "macos", windows))]
 fn add_to_budget(total: usize, width: usize, height: usize) -> Result<usize, ScreenError> {
     total
         .checked_add(pixel_count(width, height)?)
@@ -254,7 +254,7 @@ fn unpack_rgba(
     Ok(out)
 }
 
-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod backend {
     use super::{
         Arc, AtomicBool, Capture, MAX_MONITORS, Ordering, ScreenError, ScreenImage, add_to_budget, picked_color, pixel_count, portal_color,
@@ -602,7 +602,7 @@ mod backend {
 /// EyeDropper and its `AbortController` are reached through `Reflect`, so the backend needs only
 /// the `Window` binding of web-sys; the promise settles through one `allSettled` callback, so no
 /// future executor is needed.
-#[cfg(all(target_arch = "wasm32", feature = "browser"))]
+#[cfg(all(all(target_arch = "wasm32", target_os = "unknown"), feature = "browser"))]
 mod web {
     use super::{Arc, AtomicBool, Capture, CaptureHandle, Ordering, ScreenError, Wake, eyedropper_color};
     use js_sys::{Array, Function, Object, Promise, Reflect};
@@ -711,7 +711,7 @@ mod web {
 }
 
 /// A wasm32 build without the browser bindings has no capture.
-#[cfg(all(target_arch = "wasm32", not(feature = "browser")))]
+#[cfg(all(all(target_arch = "wasm32", target_os = "unknown"), not(feature = "browser")))]
 mod web {
     use super::{Arc, AtomicBool, CaptureHandle, ScreenError, Wake};
 
@@ -727,7 +727,7 @@ mod web {
     }
 }
 
-#[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows, target_arch = "wasm32")))]
+#[cfg(not(any(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))), target_os = "macos", windows, all(target_arch = "wasm32", target_os = "unknown"))))]
 mod backend {
     use super::{AtomicBool, ScreenError, ScreenImage};
 
@@ -769,7 +769,7 @@ mod tests {
 
     /// A `color` of another shape than `(ddd)` (a structure with fewer, other or more fields, a string, an array)
     /// gives no colour; a `(ddd)` value gives its channels.
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn a_color_of_another_shape_is_not_read() {
         use zbus::zvariant::Value;

@@ -58,7 +58,7 @@ pub enum Runtime {
 impl Runtime {
     /// The runtime this build runs in.
     pub const fn current() -> Runtime {
-        if cfg!(target_arch = "wasm32") { Runtime::Web } else { Runtime::Native }
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Runtime::Web } else { Runtime::Native }
     }
 }
 
@@ -397,7 +397,7 @@ pub fn prefer_x11() -> bool {
 }
 
 /// Applies the native platform's event-loop settings for automation and the chosen backend.
-#[cfg(all(feature = "winit-adapter", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "winit-adapter", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub fn configure_event_loop<T: 'static>(builder: &mut winit::event_loop::EventLoopBuilder<T>, automated: bool, prefer_x11: bool) {
     #[cfg(target_os = "macos")]
     if automated {

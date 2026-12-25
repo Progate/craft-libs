@@ -2,14 +2,14 @@
 //! first time a visible character of that script has no glyph, instead of every candidate face
 //! being installed up front. It covers CJK and every other script the same way.
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod files;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use craft_host::Wake;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft_host::target::Runtime;
 use craft_i18n::Han;
 use egui::{Context, FontData, Shape};
@@ -56,7 +56,7 @@ pub struct SystemCandidates;
 
 impl FontCandidates for SystemCandidates {
     fn files(&self, script: &str, han: Option<Han>) -> Vec<PathBuf> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if Runtime::current() != Runtime::Web {
             return files::files(script, han);
         }
@@ -69,14 +69,14 @@ impl FontCandidates for SystemCandidates {
     }
 
     fn pending(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         return Runtime::current() == Runtime::Native && files::pending();
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         false
     }
 
     fn wake_when_ready(&self, wake: Wake) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if Runtime::current() != Runtime::Web {
             return files::wake_when_ready(wake);
         }

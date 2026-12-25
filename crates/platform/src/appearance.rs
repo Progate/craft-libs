@@ -53,13 +53,13 @@ struct Shared {
     /// GNOME's `icon-theme` name as the desktop reported it; `None` until an answer arrives.
     icons: Mutex<Option<String>>,
     /// `XDG_CURRENT_DESKTOP` names GNOME; read once when the watcher starts.
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     gnome: bool,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     wake: Box<dyn Fn() + Send + Sync>,
 }
 impl Shared {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn new(active: bool, wake: Box<dyn Fn() + Send + Sync>) -> Self {
         Self {
             value: AtomicU8::new(0),
@@ -84,12 +84,12 @@ impl Shared {
             _ => None,
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn settle(&self) {
         *self.settled.lock().unwrap_or_else(PoisonError::into_inner) = true;
         self.settled_changed.notify_all();
     }
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn publish(&self, theme: Option<Theme>) {
         let code = match theme {
             Some(Theme::Dark) => 1,
@@ -105,21 +105,21 @@ impl Shared {
             (self.wake)();
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn publish_code(&self, slot: &AtomicU8, code: u8) {
         if slot.swap(code, Ordering::AcqRel) != code {
             self.changed();
         }
     }
     /// Raises the generation for a value just stored, then wakes an active host.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn changed(&self) {
         self.generation.fetch_add(1, Ordering::AcqRel);
         if self.active.load(Ordering::Acquire) {
             (self.wake)();
         }
     }
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn publish_contrast(&self, contrast: Contrast) {
         self.publish_code(
             &self.contrast,
@@ -129,23 +129,23 @@ impl Shared {
             },
         );
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn publish_motion(&self, reduced: bool) {
         self.publish_code(&self.motion, if reduced { 2 } else { 1 });
     }
     /// `None` is no scaling: the desktop's value is out of range, or there is none.
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn publish_text_scale(&self, scale: Option<f32>) {
         let bits = scale.map_or(0, f32::to_bits);
         if self.text_scale.swap(bits, Ordering::AcqRel) != bits {
             self.changed();
         }
     }
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn publish_layout(&self, layout: String) {
         self.publish_text(&self.layout, layout);
     }
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn publish_icons(&self, icons: String) {
         // The GNOME key holds a value on every desktop that has the schema (`gsettings` answers
         // "Adwaita" on KDE), but it is the user's setting only on GNOME-like desktops.
@@ -153,7 +153,7 @@ impl Shared {
             self.publish_text(&self.icons, icons);
         }
     }
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn publish_text(&self, slot: &Mutex<Option<String>>, text: String) {
         let mut current = slot.lock().unwrap_or_else(PoisonError::into_inner);
         if current.as_deref() == Some(text.as_str()) {
@@ -173,11 +173,11 @@ impl Shared {
 /// Cache reads never block the UI; callers should keep wake callbacks nonblocking.
 pub struct Watcher {
     shared: Arc<Shared>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     worker: Worker,
 }
 /// The thread that feeds a [`Watcher`], and how to stop it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 enum Worker {
     /// Linux and the BSDs: the portal subscription, raced against `stop` on its own executor.
     #[cfg(all(unix, not(target_os = "macos")))]
@@ -200,7 +200,7 @@ impl Watcher {
     /// that reads the system's animation setting once a second and answers
     /// [`reduced_motion`](Self::reduced_motion) only: theme and contrast stay `None` there.
     pub fn start_active(active: bool, wake: impl Fn() + Send + Sync + 'static) -> Option<Self> {
-        #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+        #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
         {
             Self::spawn(active, wake, portal::watch)
         }
@@ -210,7 +210,7 @@ impl Watcher {
             let (stop, finished, thread) = native::spawn(Arc::clone(&shared))?;
             Some(Self { shared, worker: Worker::Native { stop, finished, thread: Some(thread) } })
         }
-        #[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), windows, target_os = "macos")))]
+        #[cfg(not(any(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))), windows, target_os = "macos")))]
         {
             let _ = (active, wake);
             None
@@ -319,7 +319,7 @@ impl Watcher {
     pub fn set_active(&self, active: bool) {
         self.shared.active.store(active, Ordering::Release);
     }
-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn spawn<F: std::future::Future<Output = ()> + 'static>(
         active: bool,
         wake: impl Fn() + Send + Sync + 'static,
@@ -348,7 +348,7 @@ impl Watcher {
 impl Drop for Watcher {
     fn drop(&mut self) {
         self.set_active(false);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.shared.settle();
             match &mut self.worker {
@@ -384,16 +384,16 @@ impl Drop for Watcher {
 /// The browser's `prefers-contrast: more` media query: `None` outside a browser window or when
 /// the browser doesn't know the feature. The query runs on each call; there is no change
 /// notification, so read it when building a frame.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn browser_contrast() -> Option<Contrast> {
     media_matches("(prefers-contrast: more)").map(|more| if more { Contrast::High } else { Contrast::Standard })
 }
 /// The browser's `prefers-reduced-motion: reduce` media query, read like [`browser_contrast`].
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn browser_reduced_motion() -> Option<bool> {
     media_matches("(prefers-reduced-motion: reduce)")
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn media_matches(query: &str) -> Option<bool> {
     let list = web_sys::window()?.match_media(query).ok()??;
     // A browser that doesn't know the feature serializes the query as `not all`.
@@ -405,7 +405,7 @@ fn media_matches(query: &str) -> Option<bool> {
 /// socket or a tiling entry means no; otherwise the first set of `XDG_CURRENT_DESKTOP`,
 /// `XDG_SESSION_DESKTOP`, `DESKTOP_SESSION` decides by containing "gnome"; with none set,
 /// `KDE_FULL_SESSION` means no and `GNOME_DESKTOP_SESSION_ID` means yes.
-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn is_gnome_session(var: &dyn Fn(&str) -> Option<String>) -> bool {
     const TILING: &[&str] =
         &["sway", "hyprland", "i3", "niri", "river", "bspwm", "awesome", "dwl", "qtile", "herbstluftwm", "leftwm", "xmonad", "dwm"];
@@ -419,9 +419,9 @@ fn is_gnome_session(var: &dyn Fn(&str) -> Option<String>) -> bool {
     var("KDE_FULL_SESSION").is_none() && var("GNOME_DESKTOP_SESSION_ID").is_some()
 }
 
-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod files;
-#[cfg(any(windows, target_os = "macos", all(test, not(target_arch = "wasm32"))))]
+#[cfg(any(windows, target_os = "macos", all(test, not(all(target_arch = "wasm32", target_os = "unknown")))))]
 mod native;
-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod portal;

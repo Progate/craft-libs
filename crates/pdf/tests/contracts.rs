@@ -37,8 +37,8 @@ fn assemble(objects: &[String]) -> Arc<Vec<u8>> {
     Arc::new(bytes)
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn cropped_rotated_geometry_and_tile_match_full_raster() {
     let doc = craft_pdf::open(pdf("1 0 0 rg 0 0 40 20 re f", "/CropBox [10 0 40 20] /Rotate 90"), None).unwrap();
     let page = &doc.pages()[0];
@@ -56,8 +56,8 @@ fn cropped_rotated_geometry_and_tile_match_full_raster() {
     }
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn alpha_is_premultiplied_exactly_once() {
     let doc = craft_pdf::open(pdf("/G gs 0 0 1 rg 0 0 40 20 re f", "/Resources << /ExtGState << /G << /ca 0.5 >> >> >>"), None).unwrap();
     let r = raster::render(&doc.pages()[0], &RenderCache::new(), &InterpreterSettings::default(), &Options::default()).unwrap();
@@ -101,8 +101,8 @@ fn render_with_coverage_budget(bytes: Arc<Vec<u8>>, max_coverage: Option<usize>)
     (raster, warnings.load(Ordering::Relaxed))
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn max_coverage_omits_excess_fills_preserving_earlier_content_and_warns() {
     let circle = "0 0 1 rg 100 160 m 133 160 160 133 160 100 c 160 67 133 40 100 40 c 67 40 40 67 40 100 c 40 133 67 160 100 160 c f";
     let marker = "1 0 0 rg 170.5 10.5 20 20 re f";
@@ -124,8 +124,8 @@ fn max_coverage_omits_excess_fills_preserving_earlier_content_and_warns() {
     assert_eq!(red(kept.bytes()), 0);
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn max_coverage_omits_excess_strokes_and_fast_rects() {
     let cases = [
         (
@@ -153,8 +153,8 @@ fn max_coverage_omits_excess_strokes_and_fast_rects() {
 
 /// A soft mask set outside a form, whose group draws that same form (an exporter's one shared cover form), is finite
 /// nesting, not a form drawing itself: the mask draws the form whole and the page is not reported truncated.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn a_soft_mask_drawing_the_form_it_masks_draws_it_whole() {
     let content = "0 0 1 rg /G gs /X Do";
     let cover = "0 0 40 20 re f";

@@ -33,7 +33,7 @@ pub struct StoreOptions {
     lock_timeout: Duration,
     last: Option<Accepted>,
     app_theme: Option<ThemePair>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fs: Option<Box<dyn craft_atomic::AtomicFs + Send + Sync>>,
 }
 
@@ -45,7 +45,7 @@ impl StoreOptions {
             lock_timeout: LOCK_TIMEOUT,
             last: None,
             app_theme: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             fs: None,
         }
     }
@@ -73,7 +73,7 @@ impl StoreOptions {
     }
 
     /// The file system writes go through, for fault injection in tests.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn file_system(mut self, fs: Box<dyn craft_atomic::AtomicFs + Send + Sync>) -> Self {
         self.fs = Some(fs);
         self
@@ -333,11 +333,11 @@ impl Store {
     pub fn open(dir: &SuiteDir, options: StoreOptions) -> Store {
         let backend = match dir.path() {
             None => Backend::Memory(Memory::default()),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Some(path) => {
                 Backend::Disk(crate::disk::Disk { dir: path.to_path_buf(), fs: options.fs.unwrap_or_else(|| Box::new(craft_atomic::RealFs)) })
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Some(_) => Backend::Memory(Memory::default()),
         };
         Store {

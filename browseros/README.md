@@ -1,9 +1,9 @@
 # BrowserOS のための変更（Progate/craft-libs の browseros-<アプリ>）
 
-storytold/craft-libs の、各アプリ（WordCraft・DeckCraft・GridCraft・PhotoCraft・VectorCraft）が固定しているコミットの上に、
+storytold/craft-libs の、各アプリ（WordCraft・DeckCraft・GridCraft・PhotoCraft・VectorCraft・CADCraft）が固定しているコミットの上に、
 BrowserOS の Rust の target（`wasm32-browseros-linux-musl`）で組むための変更を足したブランチ。アプリごとに
 craft-libs のコミットが違うので、ブランチもアプリごとに分ける（`browseros-wordcraft`・`browseros-deckcraft`・
-`browseros-gridcraft`・`browseros-photocraft`・`browseros-vectorcraft`）。使う側（Progate/packages の browser-word などの `native/Cargo.toml`）は
+`browseros-gridcraft`・`browseros-photocraft`・`browseros-vectorcraft`・`browseros-cadcraft`）。使う側（Progate/packages の browser-word などの `native/Cargo.toml`）は
 `[patch."https://github.com/storytold/craft-libs"]` と `[patch.crates-io]`（craft-libs が持つ krilla・hayro などの fork）で
 このブランチのコミットを指す。
 

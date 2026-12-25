@@ -97,12 +97,12 @@ pub trait ThumbDecoder: Send + Sync {
     /// reads the file system (`Missing` when the file can't be statted); on wasm32 it has no file
     /// system and answers `Unsupported`, so a web app overrides it. Tests give a fake.
     fn stat(&self, path: &Path) -> Result<FileStat, ThumbError> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let meta = std::fs::metadata(path).map_err(|_| ThumbError::Missing)?;
             Ok(FileStat { len: meta.len(), modified: meta.modified().ok() })
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = path;
             Err(ThumbError::Unsupported)

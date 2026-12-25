@@ -869,9 +869,9 @@ mod tests {
         assert!(matches!(stream.decoded_within(max), Err(CosError::Filter(_))));
         // Keep the default-cap wiring at full size in the existing native nightly convention.
         // wasm32 has no divisor and always runs the small controls above.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let full = craft_testkit::hostile::divisor() == 1;
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let full = false;
         if !full {
             return;

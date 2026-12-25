@@ -582,7 +582,7 @@ pub(crate) fn push_opened(ctx: &Context, request: crate::runtime::open::OpenRequ
 struct OpenFailures(Vec<(crate::runtime::open::OpenRequest, String)>);
 
 /// A reveal that failed on its own thread; the web reveals nothing, so only native code records one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn push_open_failure(ctx: &Context, request: crate::runtime::open::OpenRequest, error: String) {
     crate::runtime::egui::memory::Service::<OpenFailures>::run(ctx, |failures| failures.0.push((request, error)));
 }

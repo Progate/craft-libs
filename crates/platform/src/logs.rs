@@ -33,10 +33,10 @@
 
 pub mod crash;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::Write;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock, PoisonError};
 use web_time::SystemTime;
@@ -62,7 +62,7 @@ pub struct LogNames {
     stem: &'static str,
 }
 
-#[cfg_attr(target_arch = "wasm32", allow(dead_code, reason = "the file side is native only"))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code, reason = "the file side is native only"))]
 impl LogNames {
     /// Names for the app `stem`, the lower-case app name its crates start with.
     pub const fn new(stem: &'static str) -> Self {
@@ -196,13 +196,13 @@ fn matches(name: &str, target: &str) -> bool {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn open_lock(path: &Path) -> std::io::Result<File> {
     OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path)
 }
 
 /// Take `file`'s lock without waiting: `Ok(true)` holds it, `Ok(false)` when another holder has it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn try_hold(file: &File) -> std::io::Result<bool> {
     match file.try_lock() {
         Ok(()) => Ok(true),
@@ -211,7 +211,7 @@ fn try_hold(file: &File) -> std::io::Result<bool> {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn rotate_locked(dir: &Path, names: LogNames) -> std::io::Result<LogFile> {
     prune_instance_logs(dir, names, None);
     let owner = open_lock(&dir.join(names.owner_lock()))?;
@@ -276,14 +276,14 @@ fn rotate_locked(dir: &Path, names: LogNames) -> std::io::Result<LogFile> {
 }
 
 /// The most [`LogNames::retired_log`] names a start tries for one pid.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const RETIRED_NAMES: u32 = 1000;
 
 /// Move the non-empty instance log at `path` to the first free [`LogNames::retired_log`] name.
 /// Returns the archive path, or `None` for a missing or empty file. A file that cannot be
 /// archived or is not a regular file returns an error. The archive's modification time is set
 /// to now.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn retire_instance_log(dir: &Path, names: LogNames, pid: u32, path: &Path) -> std::io::Result<Option<PathBuf>> {
     match std::fs::symlink_metadata(path) {
         Ok(m) if !m.is_file() => return Err(std::io::Error::other("instance log is not a regular file")),
@@ -311,7 +311,7 @@ fn retire_instance_log(dir: &Path, names: LogNames, pid: u32, path: &Path) -> st
 
 /// Copy `path` to `free` through `<free>.tmp`. A temporary file left by a run under this pid that
 /// stopped during its copy is removed first; [`ROTATE_LOCK`] keeps other starts out meanwhile.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn copy_aside(path: &Path, free: &Path) -> std::io::Result<()> {
     let temporary = free.with_extension("log.tmp");
     match std::fs::remove_file(&temporary) {
@@ -334,18 +334,18 @@ fn copy_aside(path: &Path, free: &Path) -> std::io::Result<()> {
 
 /// How long a restart marker stays valid. An `exec` replacement opens its log within this time;
 /// an older marker was left by an instance that ended before its replacement started.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const RESTART_MARKER_AGE: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// The longest restart marker [`restart_marker_is_ours`] reads; a longer one is not ours.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const RESTART_MARKER_MAX: u64 = 256;
 
 /// This process's identity as the kernel records it, which an `exec` keeps and a new process
 /// under a reused pid does not share: the boot id and the process start time, read from `/proc`
 /// on Linux, and the start date and time `ps` reports on other Unix systems. `None` on Windows
 /// or when it cannot be read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn process_start() -> Option<String> {
     if cfg!(windows) {
         return None;
@@ -377,7 +377,7 @@ fn process_start() -> Option<String> {
 /// Whether the restart marker at `path` was left by this process before an `exec`, not under the
 /// same pid by an earlier process: the marker must hold this process's [`process_start`], at any
 /// age. Where that cannot be read, no marker is ours and the log starts over.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn restart_marker_is_ours(path: &Path) -> bool {
     use std::io::Read;
     let Ok(file) = File::open(path) else { return false };
@@ -392,7 +392,7 @@ fn restart_marker_is_ours(path: &Path) -> bool {
 }
 
 /// Whether the restart marker at `path` exists and is younger than [`RESTART_MARKER_AGE`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn marker_is_fresh(path: &Path) -> bool {
     std::fs::metadata(path)
         .and_then(|m| m.modified())
@@ -402,7 +402,7 @@ fn marker_is_fresh(path: &Path) -> bool {
 /// Remove the logs of exited side-by-side instances, all but the newest [`KEEP`]. A log whose
 /// lock is held belongs to a running instance and stays. Failures are ignored: pruning only
 /// saves disk space.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn prune_instance_logs(dir: &Path, names: LogNames, protected: Option<&Path>) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     let mut finished: Vec<(SystemTime, u32)> = Vec::new();
@@ -449,14 +449,14 @@ fn prune_instance_logs(dir: &Path, names: LogNames, protected: Option<&Path>) {
 }
 
 /// The line that ends a file at its size cap.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn cap_note(max_bytes: u64) -> String {
     format!("log file reached {max_bytes} bytes; later records go to standard error only\n")
 }
 
 /// Whether `file` (`len` bytes long) ends with the line [`cap_note`]`(max_bytes)`, or `None` when
 /// the file cannot be read. The file position is restored afterwards.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn ends_with_cap_note(file: &File, len: u64, max_bytes: u64) -> Option<bool> {
     use std::io::{Read, Seek, SeekFrom};
     let note = cap_note(max_bytes);
@@ -480,7 +480,7 @@ fn ends_with_cap_note(file: &File, len: u64, max_bytes: u64) -> Option<bool> {
 /// Whether an earlier run's log `file` (`len` bytes long), appended to after it could not be moved
 /// aside, can take none of `sink`'s records: it ends with the cap note, or its first kept record
 /// (one byte when none is kept) would take it past the size cap.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn fallback_is_full(file: &File, len: u64, sink: &Sink) -> bool {
     if ends_with_cap_note(file, len, sink.max_bytes).unwrap_or(len > sink.max_bytes) {
         return true;
@@ -490,7 +490,7 @@ fn fallback_is_full(file: &File, len: u64, sink: &Sink) -> bool {
 }
 
 impl Sink {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn append(&mut self, line: &str) {
         if self.capped {
             return;
@@ -534,7 +534,7 @@ pub fn format_line(ts: &str, level: log::Level, thread: &str, target: &str, mess
 }
 
 /// A log file opened by [`rotate`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug)]
 pub struct LogFile {
     /// The log file's path.
@@ -558,7 +558,7 @@ pub struct LogFile {
 /// `<stem>-<pid>.<n>.log` first, and appends when that move fails. While another logger in this
 /// process holds the file's lock, it returns an error with kind `WouldBlock`. Instance logs of exited instances, and the moved-aside logs, are each pruned to
 /// the newest [`KEEP`]. On a file system without locks every start rotates. [`ROTATE_LOCK`] serialises two starts at once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn rotate(dir: &Path, names: LogNames) -> std::io::Result<LogFile> {
     // pc: apps/photocraft/src/logging.rs:177 (rotate_locked :186, prune_instance_logs :214)
     std::fs::create_dir_all(dir)?;
@@ -571,10 +571,10 @@ pub fn rotate(dir: &Path, names: LogNames) -> std::io::Result<LogFile> {
 
 /// Where formatted lines go besides standard error: kept in memory until a file is attached,
 /// then appended to it until it reaches its size cap.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code, reason = "the file side is native only"))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code, reason = "the file side is native only"))]
 #[derive(Debug)]
 pub struct Sink {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     file: Option<File>,
     pending: Vec<String>,
     dropped: usize,
@@ -588,7 +588,7 @@ impl Sink {
     pub fn new(max_bytes: u64) -> Self {
         // pc: apps/photocraft/src/logging.rs:262
         Self {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             file: None,
             pending: Vec::new(),
             dropped: 0,
@@ -605,7 +605,7 @@ impl Sink {
         if self.capped {
             return;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if self.file.is_some() {
             self.append(line);
             return;
@@ -624,7 +624,7 @@ impl Sink {
     /// follows it. A file that already ends with that note gets nothing more, and the kept lines
     /// are dropped. A write error drops the file and stops keeping lines (no file will come).
     /// Returns `false` when the file was not installed because it was already capped.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn attach(&mut self, file: File) -> bool {
         // pc: apps/photocraft/src/logging.rs:280
         // A file appended to (a restart's instance log) counts the bytes it already holds.
@@ -656,7 +656,7 @@ impl Sink {
     /// No file will come: drop the kept lines and keep none from now on.
     pub fn close(&mut self) {
         // filmcraft: apps/filmcraft/src/logging.rs:202
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.file = None;
         }
@@ -667,7 +667,7 @@ impl Sink {
 }
 
 /// The installed logger: a [`Filter`], standard error and a [`Sink`].
-#[cfg_attr(target_arch = "wasm32", allow(dead_code, reason = "the file side is native only"))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code, reason = "the file side is native only"))]
 #[derive(Debug)]
 pub struct AppLogger {
     names: LogNames,
@@ -675,16 +675,16 @@ pub struct AppLogger {
     stderr: bool,
     sink: Mutex<Sink>,
     /// The lock marking the attached file as in use (see [`rotate`]); held until exit.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     owner: Mutex<Option<HeldLock>>,
     /// Held for the whole of [`Self::attach_dir`], so one attach's cleanup cannot drop the file
     /// or lock another attach installed.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     attaching: Mutex<()>,
 }
 
 /// The lock an [`AppLogger`] took with its file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug)]
 struct HeldLock {
     file: File,
@@ -706,9 +706,9 @@ impl AppLogger {
             filter,
             stderr,
             sink: Mutex::new(Sink::new(MAX_FILE_BYTES)),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             owner: Mutex::new(None),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             attaching: Mutex::new(()),
         }
     }
@@ -716,7 +716,7 @@ impl AppLogger {
     /// Rotate the logs in `dir` and send records to the fresh file; returns its path. An unusable
     /// directory leaves standard error as the only sink ([`Self::stderr_only`]) and returns
     /// `<dir>: <error>`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn attach_dir(&self, dir: &Path) -> Result<PathBuf, String> {
         // pc: apps/photocraft/src/logging.rs:328 with filmcraft: apps/filmcraft/src/logging.rs:244 (stderr_only on error)
         let _attaching = self.attaching.lock().unwrap_or_else(PoisonError::into_inner);
@@ -761,7 +761,7 @@ impl AppLogger {
     }
 
     /// Drop the lock taken with the closed file, so a later attach of its directory can take it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn release_lock(&self) {
         *self.owner.lock().unwrap_or_else(PoisonError::into_inner) = None;
     }
@@ -782,7 +782,7 @@ impl AppLogger {
     /// replacement with the same pid (a Unix `exec`) finds that marker and appends to the log. Any
     /// other start under that pid moves the log aside to `<app>-<pid>.<n>.log`. Call this after
     /// [`Self::attach_dir`] has returned.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn hand_over(&self) {
         let mut owner = self.owner.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(held) = owner.as_mut() else { return };
@@ -805,7 +805,7 @@ impl AppLogger {
     /// next start writes `<app>-<pid>.log` instead of rotating this instance's live log away, or
     /// remove the restart marker of `<app>-<pid>.log`.
     /// Returns `false` when another instance took the lock in the meantime.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn take_back(&self) -> bool {
         match self.owner.lock().unwrap_or_else(PoisonError::into_inner).as_mut() {
             Some(held) if held.handed_over && !held.shared => {
@@ -867,6 +867,6 @@ pub fn install(names: LogNames) -> Option<&'static AppLogger> {
     Some(logger)
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "logs_tests.rs"]
 mod logs_tests;

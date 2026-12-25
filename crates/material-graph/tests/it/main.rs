@@ -23,11 +23,11 @@ fn sampled<T>(items: impl IntoIterator<Item = T>, offset: usize) -> Vec<T> {
 }
 
 fn divisor() -> usize {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         craft_testkit::hostile::divisor()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         1
     }

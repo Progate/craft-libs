@@ -33,10 +33,10 @@ pub fn texts() -> Vec<PlatformText> {
     let tables: &[&[PlatformText]] = &[
         #[cfg(feature = "clipboard")]
         crate::clipboard::TEXTS,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         crate::default_app::TEXTS,
         crate::open::TEXTS,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         crate::temp::TEXTS,
         crate::watch::TEXTS,
     ];

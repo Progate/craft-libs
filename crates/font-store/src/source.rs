@@ -150,7 +150,7 @@ fn safe_segment(s: &str) -> bool {
 
 /// A family folder in the store: google/fonts' `[a-z0-9_-]+`, or `<source>/<family>` of the same
 /// characters.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn safe_dir(dir: &str) -> bool {
     let mut parts = dir.split('/');
     match (parts.next(), parts.next(), parts.next()) {

@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use super::types::ClipboardImage;
-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 use super::types::ClipboardLimits;
 
 /// The bitmap in an [`RGBA8`](super::types::RGBA8) flavor's bytes; `None` without the two-word header.
@@ -17,7 +17,7 @@ pub(crate) fn rgba8_image(data: &[u8]) -> Option<ClipboardImage> {
 /// The most bytes read of one list of copied files: for each of the default limit's files, a
 /// `file://` URI of a 4 KiB path with every byte escaped as `%XX`, and its CRLF; then 16 bytes
 /// for GNOME Files' first line.
-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) const FILE_LIST_BYTES: u64 = ClipboardLimits::DEFAULT.files as u64 * ("file://".len() as u64 + 3 * 4096 + 2) + 16;
 
 /// The local files a `text/uri-list` names, in order ([`file_uri_path`]). Each line holds one URI
@@ -107,7 +107,7 @@ fn file_uri_path(uri: &str) -> Option<PathBuf> {
 
 /// `files` as a `text/uri-list` (CRLF line ends, RFC 2483). With `windows`, paths are drive paths
 /// and become `file:///C:/Users/…` (the drive kept, separators turned to `/`).
-#[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "clipboard-system", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn uri_list(files: &[PathBuf], windows: bool) -> String {
     let mut list = String::new();
     for file in files {
@@ -126,7 +126,7 @@ pub(crate) fn uri_list(files: &[PathBuf], windows: bool) -> String {
     list
 }
 
-#[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32"), not(all(unix, not(target_os = "macos")))))]
+#[cfg(all(feature = "clipboard-system", not(all(target_arch = "wasm32", target_os = "unknown")), not(all(unix, not(target_os = "macos")))))]
 pub(super) fn trim_cr(path: PathBuf) -> PathBuf {
     match path.to_str() {
         Some(text) if text.ends_with('\r') => PathBuf::from(text.trim_end_matches('\r')),
@@ -222,7 +222,7 @@ mod tests {
 
     // The limit's count of the longest paths (4,095 bytes), every byte that may be escaped written
     // as `%XX`, fits in the bytes a file-list read takes.
-    #[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn the_file_list_read_holds_the_limit_of_escaped_longest_paths() {
         let path = format!("/{}{}", format!("{}/", " ".repeat(254)).repeat(16), " ".repeat(14));

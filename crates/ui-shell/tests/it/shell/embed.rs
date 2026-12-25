@@ -105,7 +105,7 @@ fn open_requests_from_two_passes_reach_the_output_once_in_order_and_a_measuring_
 /// A host with its own frame loop opens a component's link with no step of its own: `embed::before_input` runs the
 /// request through the installed opener, refuses a scheme other than `http`, `https` and `mailto` and hands the
 /// refusal to the host in `open_failures`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[trial]
 fn a_hand_rolled_host_opens_a_requested_link_and_hears_of_a_refused_scheme() {
     use std::sync::{Arc, Mutex};
@@ -143,7 +143,7 @@ fn a_hand_rolled_host_opens_a_requested_link_and_hears_of_a_refused_scheme() {
 }
 
 /// A missing path fails before reveal attempts D-Bus or starts an opener; the worker wakes the host.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[trial]
 fn a_reveal_of_a_missing_path_comes_back_in_open_failures() {
     let mut frames = Frames::uninstalled();

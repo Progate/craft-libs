@@ -23,7 +23,7 @@ pub enum Os {
 impl Os {
     /// The platform this build runs on.
     pub fn current() -> Self {
-        if cfg!(target_arch = "wasm32") || cfg!(target_os = "android") || cfg!(target_os = "ios") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || cfg!(target_os = "android") || cfg!(target_os = "ios") {
             Self::None
         } else if cfg!(target_os = "macos") {
             Self::MacOs

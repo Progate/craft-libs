@@ -41,7 +41,7 @@ mod backend;
 pub(crate) mod client;
 mod copy;
 mod dir;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod disk;
 pub(crate) mod selection;
 mod store;

@@ -2,7 +2,7 @@
 //! crates/proof/README.md before running with `--ignored`. Missing data is a failure,
 //! never a silently successful test that checked nothing.
 
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use craft_proof::{IssueKind, Options, ProofLang, fr};

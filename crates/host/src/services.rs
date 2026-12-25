@@ -109,10 +109,10 @@ pub trait Jobs: Send + Sync {
 }
 
 /// Spawns a thread per job.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct ThreadJobs;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Jobs for ThreadJobs {
     fn spawn(&self, name: &str, job: Box<dyn FnOnce() + Send>) {
         // A failed spawn drops the job: background work is never required for correctness.

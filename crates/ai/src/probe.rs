@@ -37,7 +37,7 @@ impl MachineCaps {
 /// Probe the real machine once. `cache_dir` is the future model-cache
 /// location — disk space is measured on *its* volume, which may not be
 /// the OS volume.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn probe(cache_dir: &std::path::Path) -> MachineCaps {
     let mut sys = sysinfo::System::new();
     sys.refresh_memory();
@@ -48,12 +48,12 @@ pub fn probe(cache_dir: &std::path::Path) -> MachineCaps {
     MachineCaps { ram_gb, disk_free_gb, threads: std::thread::available_parallelism().map_or(1, |n| n.get()), avx2: avx2(), vram_gb: None }
 }
 
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "x86")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "x86")))]
 fn avx2() -> bool {
     std::arch::is_x86_feature_detected!("avx2")
 }
 
-#[cfg(all(not(target_arch = "wasm32"), not(any(target_arch = "x86_64", target_arch = "x86"))))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), not(any(target_arch = "x86_64", target_arch = "x86"))))]
 fn avx2() -> bool {
     // AArch64 NEON is mandatory, so the honest answer is "fast enough".
     true
@@ -61,7 +61,7 @@ fn avx2() -> bool {
 
 /// Free bytes on the volume containing `dir`, walking up to the nearest
 /// existing ancestor if `dir` doesn't exist yet (the common case).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn disk_free(dir: &std::path::Path) -> f32 {
     // Canonicalize the existing ancestor: a relative or symlinked
     // `cache_dir` must still match an absolute mount point.
@@ -76,7 +76,7 @@ fn disk_free(dir: &std::path::Path) -> f32 {
 /// The suite-shared model cache (`%LOCALAPPDATA%\artcraft\models` etc.).
 /// `None` on platforms without a cache dir — the caller should refuse
 /// local models rather than splashing files into the cwd.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn models_dir() -> Option<std::path::PathBuf> {
     dirs::cache_dir().map(|d| d.join("artcraft").join("models"))
 }

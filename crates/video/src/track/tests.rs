@@ -421,7 +421,7 @@ fn track_decoder_options_and_draft_persist_across_reset() {
         assert_eq!(dec2.threads(), Some(2));
         assert!(!dec2.draft());
         if let Inner::H264 { dec: inner, .. } = &dec2.inner {
-            let expected = if cfg!(all(feature = "threads", not(target_arch = "wasm32"))) { 2 } else { 1 };
+            let expected = if cfg!(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown")))) { 2 } else { 1 };
             assert_eq!(inner.threads(), expected);
             assert!(!inner.draft());
         }

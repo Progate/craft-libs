@@ -321,7 +321,7 @@ fn pilot(original: &Rgb32f, noise: &JointNoise) -> Planes {
             (*y, *u, *v) = (c[0], c[1], c[2]);
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         py.par_chunks_mut(w.max(1))
@@ -330,7 +330,7 @@ fn pilot(original: &Rgb32f, noise: &JointNoise) -> Planes {
             .enumerate()
             .for_each_init(Vec::new, |out, (y, ((ry, ru), rv))| process_row(out, y, ry, ru, rv));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let mut out = Vec::new();
         for (y, ((ry, ru), rv)) in py.chunks_mut(w.max(1)).zip(pu.chunks_mut(w.max(1))).zip(pv.chunks_mut(w.max(1))).enumerate() {
@@ -580,12 +580,12 @@ fn despeck(img: &mut Rgb32f, noise: &JointNoise, brake: SpeckBrake) {
         }
         changed
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let changes: Vec<Vec<(usize, [f32; 2])>> = {
         use rayon::prelude::*;
         (2..h - 2).into_par_iter().map(process_row).collect()
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let changes: Vec<Vec<(usize, [f32; 2])>> = (2..h - 2).map(process_row).collect();
     for (index, uv) in changes.into_iter().flatten() {
         if let Some(o) = img.data.get_mut(index) {
@@ -690,7 +690,7 @@ fn denoise_with(img: &mut Rgb32f, params: &NrcParams, step: usize, detail: f32, 
             }
         }
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         paths
@@ -700,7 +700,7 @@ fn denoise_with(img: &mut Rgb32f, params: &NrcParams, step: usize, detail: f32, 
             .enumerate()
             .for_each_init(|| (Vec::new(), Vec::new()), |bufs, (y, (prow, lrow))| init_row(bufs, y, prow, lrow));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let mut bufs = (Vec::new(), Vec::new());
         for (y, (prow, lrow)) in paths.data.chunks_mut(w).zip(links.data.chunks_mut(w)).enumerate() {
@@ -747,7 +747,7 @@ fn denoise_with(img: &mut Rgb32f, params: &NrcParams, step: usize, detail: f32, 
                 }
             }
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             use rayon::prelude::*;
             scratch
@@ -757,7 +757,7 @@ fn denoise_with(img: &mut Rgb32f, params: &NrcParams, step: usize, detail: f32, 
                 .enumerate()
                 .for_each_init(|| (Vec::new(), Vec::new()), |bufs, (y, (prow, lrow))| step_row(bufs, y, prow, lrow));
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let mut bufs = (Vec::new(), Vec::new());
             for (y, (prow, lrow)) in scratch.data.chunks_mut(w).zip(links.data.chunks_mut(w)).enumerate() {

@@ -39,7 +39,7 @@ pub(crate) fn ahd_window(m: &Mosaic, x: usize, y: usize, w: usize, h: usize) -> 
     // one row of tiles per task, its tiles in parallel too, written straight into the picture
     let process_band = |ty: usize, band: &mut [[f32; 3]]| {
         let (y0, th) = (y + ty * TILE, band.len() / w.max(1));
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let tiles: Vec<(usize, usize, Vec<[f32; 3]>)> = {
             use rayon::prelude::*;
             (0..w.div_ceil(TILE))
@@ -50,7 +50,7 @@ pub(crate) fn ahd_window(m: &Mosaic, x: usize, y: usize, w: usize, h: usize) -> 
                 })
                 .collect()
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let tiles: Vec<(usize, usize, Vec<[f32; 3]>)> = (0..w.div_ceil(TILE))
             .map(|tx| {
                 let (x0, tw) = (tx * TILE, TILE.min(w - tx * TILE));

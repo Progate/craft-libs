@@ -87,7 +87,7 @@ impl std::error::Error for OpenError {}
 /// marks the adapters that cannot draw to it as unusable. Native only: it blocks on wgpu's
 /// future, which on the web would wait on the thread that must resolve it. [`list_async`] works
 /// on both.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn list(instance: &Instance, surface: Option<&Surface<'_>>) -> (Vec<Adapter>, Vec<Candidate>) {
     pollster::block_on(list_async(instance, surface))
 }
@@ -96,16 +96,16 @@ pub fn list(instance: &Instance, surface: Option<&Surface<'_>>) -> (Vec<Adapter>
 /// one adapter for a power preference, and the list holds the high-performance one, which
 /// [`open_async`] opens for `Auto` and for a named adapter.
 pub async fn list_async(instance: &Instance, surface: Option<&Surface<'_>>) -> (Vec<Adapter>, Vec<Candidate>) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let adapters = instance.enumerate_adapters(wgpu::Backends::all()).await;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let adapters = browser_adapter(instance, surface, wgpu::PowerPreference::HighPerformance).await;
     let candidates = adapters.iter().map(|a| Candidate::of(a, surface)).collect();
     (adapters, candidates)
 }
 
 /// The adapter a browser offers for `power`, if any.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 async fn browser_adapter(instance: &Instance, surface: Option<&Surface<'_>>, power: wgpu::PowerPreference) -> Vec<Adapter> {
     let options = wgpu::RequestAdapterOptions { power_preference: power, compatible_surface: surface, ..Default::default() };
     instance.request_adapter(&options).await.into_iter().collect()
@@ -147,7 +147,7 @@ fn unselected(candidates: &[Candidate]) -> OpenError {
 /// without `request.required_features`, or whose device fails to open, adds a
 /// [`Notice::DeviceFailed`] and the next one is tried. Native only, like [`list`]; [`open_async`]
 /// works on both.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn open(instance: &Instance, surface: Option<&Surface<'_>>, preference: &Preference, request: &Request<'_>) -> Result<Opened, OpenError> {
     pollster::block_on(open_async(instance, surface, preference, request))
 }
@@ -188,7 +188,7 @@ pub async fn open_async(
     }
     // wgpu's fallback adapter, unless the loop above already tried it. In a browser the request
     // below would ask for the same adapter again.
-    if cfg!(not(target_arch = "wasm32")) {
+    if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
         let options = wgpu::RequestAdapterOptions { force_fallback_adapter: true, compatible_surface: surface, ..Default::default() };
         let fallback = instance.request_adapter(&options).await.ok().map(|a| (Candidate::of(&a, surface), a));
         if let Some((candidate, adapter)) = fallback.filter(|(c, _)| !tried.contains(&c)) {
@@ -216,12 +216,12 @@ fn left_out(candidates: &[Candidate]) -> Vec<String> {
 /// The adapters `open_async` chooses among: every listed one on native, and in a browser the one
 /// it offers for the preference's power.
 async fn adapters_for(instance: &Instance, surface: Option<&Surface<'_>>, preference: &Preference) -> (Vec<Adapter>, Vec<Candidate>) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let _ = preference;
         list_async(instance, surface).await
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let adapters = browser_adapter(instance, surface, preference.power()).await;
         let candidates = adapters.iter().map(|a| Candidate::of(a, surface)).collect();
@@ -269,7 +269,7 @@ async fn open_on(adapter: &Adapter, request: &Request<'_>) -> Result<(wgpu::Devi
     adapter.request_device(&desc).await.map_err(|e| e.to_string())
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use super::*;
     use crate::preference::AdapterKey;

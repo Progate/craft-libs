@@ -44,7 +44,7 @@ fn jpeg_xl_encoding_is_deterministic_and_converts_float_to_integer() {
 }
 
 #[cfg(feature = "jxl-encode")]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn jpeg_xl_decodes_losslessly_with_independent_decoder() {
     use jxl_oxide::JxlImage;
@@ -89,7 +89,7 @@ fn jpeg_xl_decodes_losslessly_with_independent_decoder() {
 }
 
 #[cfg(feature = "jxl-encode")]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn jpeg_xl_preserves_sixteen_bit_alpha_across_dimension_header_sizes() {
     use jxl_oxide::JxlImage;

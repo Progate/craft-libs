@@ -843,7 +843,7 @@ fn hostile_font_bytes_never_panic_verify_face() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod store {
     use std::collections::HashMap;
     use std::io::{Read, Write};

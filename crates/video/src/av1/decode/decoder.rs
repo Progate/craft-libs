@@ -342,13 +342,13 @@ impl Output {
 }
 
 /// Frame worker threads taking jobs in submission order.
-#[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 struct Workers {
     tx: Option<std::sync::mpsc::Sender<Box<FrameJob>>>,
     handles: Vec<std::thread::JoinHandle<()>>,
 }
 
-#[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 impl Workers {
     fn new(n: usize, pool: &Pool, stats: &Arc<Mutex<DecodeStats>>) -> Option<Workers> {
         let (tx, rx) = std::sync::mpsc::channel::<Box<FrameJob>>();
@@ -377,7 +377,7 @@ impl Workers {
     }
 }
 
-#[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 impl Drop for Workers {
     fn drop(&mut self) {
         self.tx.take();
@@ -416,7 +416,7 @@ pub struct Decoder {
     pool: Pool,
     /// Parse record bytes all frames in flight may hold together.
     record_budget: Arc<crate::av1::decode::tile::RecordBudget>,
-    #[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     workers: Option<Workers>,
     /// Frames submitted to the workers and not known to be finished (oldest first).
     in_flight: VecDeque<Arc<FrameSlot>>,
@@ -441,11 +441,11 @@ pub struct Decoder {
 }
 
 fn default_threads() -> usize {
-    #[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     {
         std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1).min(16)
     }
-    #[cfg(not(all(feature = "threads", not(target_arch = "wasm32"))))]
+    #[cfg(not(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown")))))]
     {
         1
     }
@@ -462,12 +462,12 @@ const MAX_FRAME_THREADS: usize = 16;
 
 /// Luma samples of the frames in flight (each in-flight frame holds its state, parse record and
 /// samples, roughly 10 bytes per luma sample): ten 2160p frames.
-#[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 const IN_FLIGHT_SAMPLES: usize = 10 * 3840 * 2160;
 
 /// Frames submitted to the frame workers that may be unfinished: two more than the workers,
 /// fewer for large frames (at least four).
-#[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn in_flight_limit(frame_threads: usize, luma_samples: usize) -> usize {
     (frame_threads + 2).min((IN_FLIGHT_SAMPLES / luma_samples.max(1)).max(4))
 }
@@ -556,7 +556,7 @@ impl Decoder {
         let pool = Pool::new(threads);
         let stats = Arc::new(Mutex::new(DecodeStats::default()));
         let fthreads = if pool.is_parallel() { frame_threads(threads) } else { 1 };
-        #[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+        #[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
         let workers = if fthreads > 1 { Workers::new(fthreads, &pool, &stats) } else { None };
         Decoder {
             seq: None,
@@ -577,7 +577,7 @@ impl Decoder {
             stats,
             pool,
             record_budget: Arc::new(crate::av1::decode::tile::RecordBudget::new(RECORD_BUDGET_BYTES)),
-            #[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+            #[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
             workers,
             in_flight: VecDeque::new(),
             max_in_flight: fthreads + 2,
@@ -991,9 +991,9 @@ impl Decoder {
             .picture
             .clone()
             .map(|p| Output::Decoded(p, picture_bytes(job.fh.upscaled_width as usize, job.fh.frame_height as usize, &job.seq.color)));
-        #[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+        #[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
         let fh_samples = (fh.upscaled_width as usize).max(fh.frame_width as usize) * fh.frame_height as usize;
-        #[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+        #[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
         if let Some(w) = &self.workers
             && let Some(tx) = &w.tx
         {
@@ -2096,7 +2096,7 @@ mod tests {
         }
     }
 
-    #[cfg(all(feature = "threads", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "threads", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn a_reference_panicking_after_publishing_rows_fails_without_a_hang() {
         let Some(tus) = inter_stream(STREAMS[0]) else { return };

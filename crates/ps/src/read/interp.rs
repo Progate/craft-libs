@@ -108,7 +108,7 @@ impl Default for Limits {
     /// steps and 2 MB, one carrying a 15 MB CJK font 2 million steps and 30 MB. A program that
     /// runs into the step limit ends within a few seconds. Smaller on the web.
     fn default() -> Self {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             Limits {
                 steps: 20_000_000,
                 memory: 256 << 20,

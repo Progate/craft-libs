@@ -13,7 +13,7 @@
 //! - [`ClipboardProbe`]: asks a second clipboard handle on a worker thread whether Paste has
 //!   something to take, so a slow clipboard owner never stalls a frame.
 #![cfg_attr(
-    not(target_arch = "wasm32"),
+    not(all(target_arch = "wasm32", target_os = "unknown")),
     doc = "- [`Reopen`]: a clipboard handle that, after a failure to open, is tried again only after a",
     doc = "  wait that grows from [`FIRST_WAIT`] to [`MAX_WAIT`]; a Copy or Paste waits [`USER_RETRY`] at",
     doc = "  most. One outage is logged once."
@@ -23,15 +23,15 @@
 
 mod backend;
 mod convert;
-#[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32"), any(windows, test)))]
+#[cfg(all(feature = "clipboard-system", not(all(target_arch = "wasm32", target_os = "unknown")), any(windows, test)))]
 mod dib;
 mod event;
 mod facade;
 mod memory;
-#[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "clipboard-system", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod offer;
 mod probe;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod reopen;
 mod types;
 
@@ -40,7 +40,7 @@ pub use event::*;
 pub use facade::*;
 pub use memory::MemoryClipboard;
 pub use probe::*;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use reopen::*;
 pub use types::*;
 

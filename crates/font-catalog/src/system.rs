@@ -7,7 +7,7 @@
 //! font fallback ([`collection`]) queries the same collection, so the system's fonts are
 //! enumerated once.
 
-#[cfg(all(feature = "system", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "system", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod imp {
     use std::collections::HashSet;
     use std::path::{Path, PathBuf};
@@ -290,7 +290,7 @@ mod imp {
     }
 }
 
-#[cfg(not(all(feature = "system", not(target_arch = "wasm32"))))]
+#[cfg(not(all(feature = "system", not(all(target_arch = "wasm32", target_os = "unknown")))))]
 mod imp {
     use std::path::PathBuf;
 
@@ -303,7 +303,7 @@ mod imp {
     }
 }
 
-#[cfg(all(feature = "system", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "system", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// The process's fontique collection of the system's fonts and the font store's, built on the
 /// first call (which waits for the enumeration; later calls are cheap clones that share it).
 /// Clones taken before a rescan keep the fonts as they were: compare [`generation`] to know when
@@ -312,14 +312,14 @@ pub fn collection() -> fontique::Collection {
     imp::collection()
 }
 
-#[cfg(all(feature = "system", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "system", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Counts the builds of [`collection`]: 0 before the first, one more after each rescan that asked
 /// the font service again.
 pub fn generation() -> u64 {
     imp::generation()
 }
 
-#[cfg(all(feature = "system", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "system", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Enumerate the system's fonts again (a catalog's [`crate::Catalog::rescan`] does this).
 pub fn refresh() {
     imp::refresh();

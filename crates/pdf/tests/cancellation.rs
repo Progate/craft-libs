@@ -35,8 +35,8 @@ fn wrong_length_xref_stream() -> Vec<u8> {
     bytes
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn cancellation_reaches_a_wrong_length_xref_streams_fallback() {
     // Poll 128 is inside find_endstream's search through the 8 MiB tail. With the control
     // omitted at populate_from_xref_stream, the successful open makes only 103 polls.
@@ -51,8 +51,8 @@ fn cancellation_reaches_a_wrong_length_xref_streams_fallback() {
     assert_eq!(polls.load(Ordering::Relaxed), CANCEL_AT);
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn cancellation_takes_precedence_for_an_initial_request() {
     let cancel = syntax::Cancellation::new(|| true);
     let options = OpenOptions::default();
@@ -60,8 +60,8 @@ fn cancellation_takes_precedence_for_an_initial_request() {
     assert!(matches!(open_slice_with_options_and_cancel(b"", None, &options, &cancel), Err(CancellableOpenError::Cancelled)));
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn cancellation_interrupts_a_reverse_xref_search_and_stays_latched() {
     let mut bytes = fixture();
     bytes.extend(std::iter::repeat_n(b' ', 4 << 20));
@@ -73,8 +73,8 @@ fn cancellation_interrupts_a_reverse_xref_search_and_stays_latched() {
     assert_eq!(polls.load(Ordering::Relaxed), 10);
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn cancellation_interrupts_borrowed_input_copying() {
     let bytes = vec![b' '; 4 << 20];
     let polls = Arc::new(AtomicUsize::new(0));
@@ -85,8 +85,8 @@ fn cancellation_interrupts_borrowed_input_copying() {
     assert_eq!(polls.load(Ordering::Relaxed), 10);
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn a_successful_open_releases_callback_captures_and_does_not_poll_later() {
     let polls = Arc::new(AtomicUsize::new(0));
     let counter = polls.clone();
@@ -108,8 +108,8 @@ fn a_successful_open_releases_callback_captures_and_does_not_poll_later() {
     assert_eq!(polls.load(Ordering::Relaxed), before);
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
-#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn an_uncanceled_open_preserves_bounds_and_loading_errors() {
     let cancel = syntax::Cancellation::new(|| false);
     assert!(matches!(

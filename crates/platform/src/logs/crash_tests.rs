@@ -8,7 +8,7 @@ use super::*;
 /// The hook, its crash log directory and the last-panic slot are process-wide, and `cargo test`
 /// runs a binary's tests on parallel threads, so a panic in any other test of the binary would
 /// land in the trial's report.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn alone(trial: &str, body: fn()) {
     const DONE: &str = "CRAFT_CRASH_TRIAL_DONE";
     if let Some(done) = std::env::var_os(DONE) {
@@ -32,7 +32,7 @@ fn alone(trial: &str, body: fn()) {
 }
 
 // A panic on a named worker thread is kept for take_last with its message and thread, and appended to the crash log.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_worker_panic_is_kept_and_written_to_the_crash_log() {
     alone("a_worker_panic_is_kept_and_written_to_the_crash_log", || {
@@ -58,7 +58,7 @@ fn a_worker_panic_is_kept_and_written_to_the_crash_log() {
 // user's writing) reaches neither take_last, the crash log nor the Panicked that catch returns;
 // an unpaired backtick hides the rest, a message without backticks is unchanged, and catch still
 // leaves a quoted panic out of take_last.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_panic_report_leaves_out_quoted_text() {
     alone("a_panic_report_leaves_out_quoted_text", || {

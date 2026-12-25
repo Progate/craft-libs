@@ -71,10 +71,10 @@ impl PenPressure {
     }
 }
 
-#[cfg(all(target_arch = "wasm32", feature = "web"))]
+#[cfg(all(all(target_arch = "wasm32", target_os = "unknown"), feature = "web"))]
 pub use page::{install, take};
 
-#[cfg(all(target_arch = "wasm32", feature = "web"))]
+#[cfg(all(all(target_arch = "wasm32", target_os = "unknown"), feature = "web"))]
 mod page {
     use std::cell::RefCell;
 

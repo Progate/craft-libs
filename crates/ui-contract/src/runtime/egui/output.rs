@@ -27,7 +27,7 @@ pub(crate) fn install_links(ctx: &Context, opener: Option<LinkOpener>) {
 }
 
 /// The link opener `install` was given, if any.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn installed_links(ctx: &Context) -> Option<LinkOpener> {
     crate::runtime::pass_state::with::<InstalledLinks, _>(ctx, |links| links.0.clone())
 }
@@ -37,7 +37,7 @@ pub(crate) fn installed_links(ctx: &Context) -> Option<LinkOpener> {
 /// is dropped without being opened. Without an opener, and in the browser, the requests stay in `output` for the
 /// integration.
 pub(crate) fn open_requested(ctx: &Context, output: &mut egui::FullOutput) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let Some(opener) = installed_links(ctx) else { return };
         output.platform_output.commands.retain(|command| {
@@ -50,7 +50,7 @@ pub(crate) fn open_requested(ctx: &Context, output: &mut egui::FullOutput) {
             false
         });
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (ctx, output);
 }
 

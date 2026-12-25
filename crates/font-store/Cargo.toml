@@ -22,7 +22,7 @@ skrifa = { version = "0.47", default-features = false, features = ["std"] }
 thiserror = { workspace = true }
 
 # The store and the network are native only; the web keeps fonts elsewhere.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 cap-primitives = "4.0.3"
 craft-atomic = { workspace = true }
 craft-font-catalog = { workspace = true }

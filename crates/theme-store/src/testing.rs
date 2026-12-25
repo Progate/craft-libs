@@ -79,10 +79,10 @@ pub fn sample_colors(mode: Mode) -> Vec<(ColorToken, Rgba)> {
     table.iter().map(|&(token, hex)| (token, Rgba::from_hex(hex).unwrap_or(Rgba::BLACK))).collect()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use fault::{FailAt, FailingFs};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod fault {
     use std::{
         fs::{File, Permissions},

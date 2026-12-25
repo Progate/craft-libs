@@ -5,7 +5,7 @@
 //! file-descriptor limit (often 256 on macOS, 1024 on Linux). The cap does not bound in-flight
 //! `Arc` handles: a file another thread is mid-read stays open until that read ends.
 
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use std::io;
 use std::path::{Path, PathBuf};

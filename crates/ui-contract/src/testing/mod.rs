@@ -33,7 +33,7 @@ pub mod relations;
 #[cfg(feature = "suite")]
 pub(crate) mod replay_trials;
 pub mod sensing;
-#[cfg(all(feature = "snapshot", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "snapshot", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod snapshot;
 mod stage;
 #[cfg(feature = "suite")]

@@ -56,7 +56,7 @@ epaint_default_fonts = { version = "0.37", features = ["monochrome_emoji_fonts"]
 # command of craft-gpu builds and runs its start-up and probe trials, which the feature gates.
 craft-gpu = { workspace = true, features = ["startup"] }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 craft-dialogs = { workspace = true, features = ["suite"] }
 craft-font-manager = { workspace = true, features = ["suite"] }
 craft-update = { workspace = true, features = ["suite"] }

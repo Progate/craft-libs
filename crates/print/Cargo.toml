@@ -86,7 +86,7 @@ craft-plist = { workspace = true }
 # A private request file for the optional CUPS ipptool client.
 tempfile = "3"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 # The browser's print dialog (src/browser.rs): the PDF as an object URL in a hidden iframe
 # (MIT OR Apache-2.0).
 js-sys = "0.3"

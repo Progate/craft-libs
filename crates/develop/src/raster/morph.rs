@@ -40,12 +40,12 @@ fn rows(p: &mut Plane, r: usize, pick: fn(f32, f32) -> f32) {
     if w == 0 {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         p.data.par_chunks_mut(w).for_each_init(Scratch::default, |s, row| line(row, r, pick, s));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let mut s = Scratch::default();
         p.data.chunks_mut(w).for_each(|row| line(row, r, pick, &mut s));

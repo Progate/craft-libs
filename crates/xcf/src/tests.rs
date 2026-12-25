@@ -407,7 +407,7 @@ fn corrupted_files_never_panic() {
         let mut state = 0x9e37_79b9_u32;
         let rounds = 2_000;
         // The native gate can sample the sweep. The divisor reads a process environment variable.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let rounds = rounds / craft_testkit::hostile::divisor();
         for _ in 0..rounds {
             let mut b = bytes.clone();

@@ -23,7 +23,7 @@ craft-host = { workspace = true }
 craft-tracked = { workspace = true }
 craft-ui-macros = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 global-hotkey = { version = "0.9", optional = true }
 
 # The systems where global-hotkey grabs keys through X11.

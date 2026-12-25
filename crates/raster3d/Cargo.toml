@@ -30,10 +30,10 @@ craft-pbr = { workspace = true }
 # The differential tests run a verbatim copy of the app's previous code, which uses rayon.
 rayon = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dev-dependencies]
 # The headless test lists the wasm32 example's imports and runs it.
 craft-wasm = { workspace = true }
 wasmi = { version = "2", default-features = false, features = ["std", "validate", "portable-dispatch"] }
 
-[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
 wasm-bindgen-test = "0.3"

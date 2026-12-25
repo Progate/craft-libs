@@ -51,7 +51,7 @@ pub trait PreviewStore: Send + Sync {
 
     /// The store's HTTP client, if it has one. [`Previews`](crate::preview::Previews) fetches with it, so a preview service that installs
     /// found unreachable is skipped by previews too, and the reverse.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn http_client(&self) -> Option<crate::Client> {
         None
     }

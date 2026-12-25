@@ -36,7 +36,7 @@ pub enum NativeStatus {
 }
 
 impl NativeStatus {
-    #[cfg(any(test, not(target_arch = "wasm32")))]
+    #[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn from_exit(status: std::process::ExitStatus) -> Option<Self> {
         #[cfg(unix)]
         {
@@ -77,7 +77,7 @@ impl Receipt {
         Self { message, job_id: None, status: None }
     }
 
-    #[cfg(any(test, all(unix, not(target_arch = "wasm32"))))]
+    #[cfg(any(test, all(unix, not(all(target_arch = "wasm32", target_os = "unknown")))))]
     pub(crate) fn cups(message: String) -> Self {
         let job_id = message.lines().find_map(|line| line.strip_prefix("request id is ")).and_then(|text| {
             let id = text.split_whitespace().next()?;
@@ -119,7 +119,7 @@ impl Failure {
         Self::OutcomeUnknown { message: message.into(), status: None, receipt: None }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn with_status(mut self, code: Option<NativeStatus>) -> Self {
         let (Self::NotSubmitted { status, .. } | Self::OutcomeUnknown { status, .. }) = &mut self;
         *status = code;

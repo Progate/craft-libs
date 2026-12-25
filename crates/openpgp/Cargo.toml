@@ -19,7 +19,7 @@ thiserror = { workspace = true }
 sha2 = { version = "0.10", default-features = false }
 sha3 = { version = "0.10", default-features = false }
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 # Random numbers in the browser, which rPGP's dependencies ask for even when it only checks.
 pgp = { version = "=0.21.0", default-features = false, features = ["wasm"] }
 

@@ -24,7 +24,7 @@ ui = ["dep:egui"]
 # Native event-loop platform configuration for UI shells.
 winit-adapter = ["dep:winit"]
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 winit = { version = "0.30", default-features = false, optional = true }
 
 [target.'cfg(any(target_os = "linux", target_os = "freebsd", target_os = "dragonfly", target_os = "netbsd", target_os = "openbsd"))'.dependencies]

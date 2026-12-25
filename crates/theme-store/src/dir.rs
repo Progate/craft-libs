@@ -1,6 +1,6 @@
 //! Where the suite theme folder is.
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
@@ -39,18 +39,18 @@ impl SuiteDir {
     /// memory); in memory when `app_isolated`; else `ArtCraft/themes` under the local config
     /// folder (`~/.config` on Linux and the BSDs, `~/Library/Application Support` on macOS,
     /// `%LOCALAPPDATA%` on Windows).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn resolve(app_isolated: bool) -> SuiteDir {
         Self::resolve_from(std::env::var_os(SUITE_DIR_ENV), app_isolated, dirs::config_local_dir())
     }
 
     /// Web builds have no folder: always in memory.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn resolve(_app_isolated: bool) -> SuiteDir {
         SuiteDir { path: None, source: DirSource::Web }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn resolve_from(env: Option<OsString>, app_isolated: bool, config_local: Option<PathBuf>) -> SuiteDir {
         match env {
             Some(v) if v.is_empty() => SuiteDir { path: None, source: DirSource::IsolatedByEnv },
@@ -64,7 +64,7 @@ impl SuiteDir {
     }
 
     /// A given folder, such as a test's temporary one.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn at(path: impl Into<PathBuf>) -> SuiteDir {
         SuiteDir { path: Some(path.into()), source: DirSource::Explicit }
     }
@@ -90,5 +90,5 @@ impl SuiteDir {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {}

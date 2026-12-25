@@ -13,11 +13,11 @@
 pub mod agents;
 pub mod auth;
 mod cancel;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod client;
 mod effect;
 mod request;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod server;
 
 pub use cancel::{Cancel, Ticket};

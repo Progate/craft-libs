@@ -35,7 +35,7 @@ craft-xml = { workspace = true, optional = true }
 # OBJ: a large file is read in stretches on several threads. wasm32 has none, so it reads in one pass.
 # Binary FBX: a record's compressed arrays inflate on several threads. Not on the web build,
 # which reads them one after another.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 rayon = { workspace = true, optional = true }
 
 [dev-dependencies]

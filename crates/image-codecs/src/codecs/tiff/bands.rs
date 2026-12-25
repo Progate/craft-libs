@@ -82,11 +82,11 @@ pub(super) fn split_extra_samples(
 /// The smallest piece of a buffer one worker zeroes. Without a floor, rayon splits a byte
 /// iterator down to single bytes when workers steal from each other, and on a pool with a hundred
 /// or more workers the nested splits overflow a worker's 2 MiB stack.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const ZERO_PIECE: usize = 1 << 20;
 
 /// Appends `len` zero bytes to `v` on all cores, in pieces of at least [`ZERO_PIECE`] bytes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn extend_zeros(v: &mut Vec<u8>, len: usize) {
     use rayon::prelude::*;
     v.par_extend(rayon::iter::repeat_n(0u8, len).with_min_len(ZERO_PIECE));
@@ -99,9 +99,9 @@ pub(super) fn zeroed(len: usize) -> Result<Vec<u8>, CodecError> {
     let mut v = Vec::new();
     v.try_reserve_exact(len).map_err(|_| CodecError::LimitExceeded(format!("cannot allocate {len} bytes for the image")))?;
     // The capacity is already there: this only writes the zeros.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     extend_zeros(&mut v, len);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     v.resize(len, 0);
     Ok(v)
 }
@@ -113,9 +113,9 @@ pub(super) fn refill_zeroed(mut v: Vec<u8>, len: usize) -> Result<Vec<u8>, Codec
         return zeroed(len);
     }
     v.clear();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     extend_zeros(&mut v, len);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     v.resize(len, 0);
     Ok(v)
 }
@@ -137,7 +137,7 @@ impl std::ops::Add for Tally {
 /// Decodes the bands from `first` on into `data` (`band_bytes` each), in parallel on native
 /// targets (one decoder and scratch buffer per worker). `extra` receives samples that are not
 /// part of the colour image, `extra_band` bytes per band, when it is non-empty.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn decode_bands(
     p: &Prepared,
     b: &[u8],
@@ -175,7 +175,7 @@ pub(super) fn decode_bands(
 }
 
 /// Decodes the bands from `first` on into `data` (`band_bytes` each), one after the other.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn decode_bands(
     p: &Prepared,
     b: &[u8],
@@ -515,7 +515,7 @@ fn finish_band(lay: &Layout, band: &mut [u8]) {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod zeroing_tests {
     use super::{refill_zeroed, zeroed};
 

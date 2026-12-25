@@ -85,7 +85,7 @@ fn ids_are_checked() {
     assert!(!valid_id(&"A".repeat(MAX_ID_LEN + 1)));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod file {
     use super::super::*;
     use crate::store;

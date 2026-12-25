@@ -85,7 +85,7 @@ fn exif_payload_starts_at_its_declared_tiff_header_offset() {
 }
 
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn associated_alpha_is_unpremultiplied_before_color_conversion() {
     let straight = [[200_u8, 100, 50, 128], [30, 180, 240, 192], [100, 80, 60, 255], [220, 110, 40, 160]];
     let mut premultiplied = Vec::with_capacity(straight.len() * 4);

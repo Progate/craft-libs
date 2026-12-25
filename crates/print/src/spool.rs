@@ -284,24 +284,24 @@ struct SystemBackend;
 
 impl SpoolBackend for SystemBackend {
     fn printers(&self) -> Option<Vec<crate::Printer>> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // No driver is asked: a networked printer in power save can hold a capability query
             // for a long time, and the list must not wait on it.
             Some(crate::printer_queues())
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             None
         }
     }
 
     fn chooses_printer(&self) -> bool {
-        cfg!(not(target_arch = "wasm32"))
+        cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
     }
 
     fn prepare(&self, pdf: Vec<u8>, job: Job) -> Pending {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             Pending {
                 // The browser's dialog takes the job at once; there is nothing left to cancel.
@@ -313,7 +313,7 @@ impl SpoolBackend for SystemBackend {
                 waits_after_cancel: false,
             }
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.prepare_with_receipt(pdf, job)
             .map(|result| result.map(|receipt| receipt.message).map_err(|error| crate::Error::Spool(error.to_string())))
     }
@@ -334,7 +334,7 @@ impl SpoolBackend for SystemBackend {
                 waits_after_cancel: true,
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = (pdf, job, progress);
             Pending {
@@ -343,7 +343,7 @@ impl SpoolBackend for SystemBackend {
                 waits_after_cancel: false,
             }
         }
-        #[cfg(not(any(windows, target_arch = "wasm32")))]
+        #[cfg(not(any(windows, all(target_arch = "wasm32", target_os = "unknown"))))]
         {
             let cancel = crate::Cancel::new();
             let token = cancel.clone();

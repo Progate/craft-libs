@@ -27,7 +27,7 @@ mod writer;
 #[cfg(any(test, feature = "test-support"))]
 pub(crate) mod testkit;
 // For the cos tests (tests/cos/encryption.rs), which are not built for the web.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) use security::{ALL_FOLLOWED, ALL_FOLLOWED_LIMIT, MAX_FOLLOWED};
 
 pub use crate::crypt::{

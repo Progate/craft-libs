@@ -86,7 +86,7 @@ impl AppSpec {
     /// Decodes the PNG into the window icon with `eframe::icon_data::from_png_bytes`; a bad PNG logs a warning and
     /// leaves no icon.
     pub fn icon(mut self, png: &[u8]) -> Self {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.icon = match eframe::icon_data::from_png_bytes(png) {
                 Ok(icon) => Some(Arc::new(icon)),
@@ -97,7 +97,7 @@ impl AppSpec {
             };
         }
         // eframe exposes its PNG icon decoder only on native targets.
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = png;
             self.icon = None;
@@ -220,9 +220,9 @@ impl<A: ShellApp> eframe::App for Driver<A> {
     }
 
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         embed::before_ui(ui.ctx(), frame);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = frame;
         self.app.ui(ui);
     }
@@ -230,7 +230,7 @@ impl<A: ShellApp> eframe::App for Driver<A> {
 
 /// The native options for the root window: its saved placement, else the defaults; for a windowless root, the logical
 /// root's.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn native_options(spec: &AppSpec) -> eframe::NativeOptions {
     use craft_window::policy::apply;
     use egui::{Pos2, ViewportBuilder};
@@ -264,7 +264,7 @@ pub fn native_options(spec: &AppSpec) -> eframe::NativeOptions {
 
 /// The root window's saved placement, else the defaults. The monitors are not known before the window exists, so the
 /// saved geometry is kept as it is.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn root_placement(spec: &AppSpec) -> craft_behavior::placement::Placement {
     use craft_behavior::placement::place;
     use craft_window::restore::MAIN;
@@ -280,14 +280,14 @@ fn root_placement(spec: &AppSpec) -> craft_behavior::placement::Placement {
 /// Without comparable display coordinates, the window keeps its startup size.
 ///
 /// [`Placement::outer_position`]: craft_behavior::placement::Placement::outer_position
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn restore_position(window: &winit::window::Window, placement: &craft_behavior::placement::Placement) {
     let defaults = Defaults::new(placement.normal.size, [0.0; 2]);
     restore_position_with_defaults(window, placement, &defaults);
 }
 
 /// The function restores the window's saved placement using the application's minimum size and screen room.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn restore_position_with_defaults(window: &winit::window::Window, placement: &craft_behavior::placement::Placement, defaults: &Defaults) {
     use craft_behavior::placement::OuterPosition;
     use winit::dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
@@ -315,7 +315,7 @@ fn prefer_x11() -> bool {
     craft_host::target::prefer_x11()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn event_loop_hook(spec: &AppSpec) -> Option<eframe::EventLoopBuilderHook> {
     let automated = spec.automated;
     let prefer_x11 = spec.prefer_x11;
@@ -332,7 +332,7 @@ fn create<A: ShellApp + 'static>(
     make: impl FnOnce(&Context) -> A + 'static,
 ) -> impl FnOnce(&eframe::CreationContext<'_>) -> Result<Box<dyn eframe::App>, Box<dyn std::error::Error + Send + Sync>> {
     move |cc| {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if !spec.windowless_root
             && let Some(window) = cc.winit_window()
         {
@@ -350,7 +350,7 @@ fn create<A: ShellApp + 'static>(
         if spec.windowless_root {
             install = install.windowless_root();
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             install = install.open_links(craft_platform::open::open_external);
         }
@@ -363,7 +363,7 @@ fn create<A: ShellApp + 'static>(
 
 /// Opens the root window and runs `make`'s app until it closes. The runtime is installed on eframe's context
 /// before `make` runs; an install error ends the run with it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn run<A: ShellApp + 'static>(spec: AppSpec, make: impl FnOnce(&Context) -> A + 'static) -> eframe::Result {
     let options = native_options(&spec);
     let title = spec.app_id.clone();
@@ -372,7 +372,7 @@ pub fn run<A: ShellApp + 'static>(spec: AppSpec, make: impl FnOnce(&Context) -> 
 
 /// Runs `make`'s app on `canvas`. The runtime is installed on eframe's context before `make` runs. The returned
 /// runner owns the running app; dropping it does not stop the app, `destroy` does.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub async fn start_web<A: ShellApp + 'static>(
     canvas: eframe::web_sys::HtmlCanvasElement,
     spec: AppSpec,

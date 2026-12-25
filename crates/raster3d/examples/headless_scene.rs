@@ -41,7 +41,7 @@ fn main() -> ExitCode {
     hashes[2].store(image, Ordering::SeqCst);
     // Other native targets' math libraries can round differently, so only the two measured
     // targets compare the hashes.
-    if !cfg!(any(target_arch = "wasm32", all(target_os = "linux", target_arch = "x86_64"))) {
+    if !cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "linux", target_arch = "x86_64"))) {
         ExitCode::SUCCESS
     } else if shadow != scene::SHADOW_HASH {
         ExitCode::from(1)

@@ -3,44 +3,44 @@
 use icu_provider::DataError;
 use icu_provider_blob::BlobDataProvider;
 
-#[cfg(any(test, target_arch = "wasm32"))]
+#[cfg(any(test, all(target_arch = "wasm32", target_os = "unknown")))]
 include!(concat!(env!("OUT_DIR"), "/locale_blobs.rs"));
 
 pub(crate) fn numbers() -> Result<BlobDataProvider, DataError> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         owned(NUMBERS)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     BlobDataProvider::try_new_from_static_blob(include_bytes!("../data/numbers.postcard"))
 }
 
 pub(crate) fn dates() -> Result<BlobDataProvider, DataError> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         owned(DATES)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     BlobDataProvider::try_new_from_static_blob(include_bytes!("../data/dates.postcard"))
 }
 
 #[cfg(feature = "collate")]
 pub(crate) fn collation() -> Result<BlobDataProvider, DataError> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         owned(COLLATION)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     BlobDataProvider::try_new_from_static_blob(include_bytes!("../data/collation.postcard"))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn owned((bytes, len): (&[u8], usize)) -> Result<BlobDataProvider, DataError> {
     let bytes = unpack(bytes, len).ok_or_else(|| DataError::custom("Invalid compressed locale data"))?;
     BlobDataProvider::try_new_from_blob(bytes.into_boxed_slice())
 }
 
-#[cfg(any(test, target_arch = "wasm32"))]
+#[cfg(any(test, all(target_arch = "wasm32", target_os = "unknown")))]
 fn unpack(bytes: &[u8], len: usize) -> Option<Vec<u8>> {
     use std::io::Read as _;
     // Generated blobs are currently below 1 MiB. Bound allocation and decoding even for corrupt metadata.

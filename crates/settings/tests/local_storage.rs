@@ -1,6 +1,6 @@
 //! Integration tests of craft-settings: the store over the browser's localStorage.
 
-#![cfg(target_arch = "wasm32")]
+#![cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

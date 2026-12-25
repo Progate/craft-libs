@@ -7,11 +7,11 @@ use std::path::Path;
 /// volume without a trash, a platform without one) or the move failed: the file then stays where it is. Never deletes
 /// a file for good.
 pub fn move_to_trash(path: &Path) -> Result<(), String> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         ::trash::delete(path).map_err(|e| e.to_string())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = path;
         Err("this platform has no trash".to_owned())

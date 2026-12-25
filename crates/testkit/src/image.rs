@@ -14,7 +14,7 @@
 use std::fmt;
 use std::io::Cursor;
 use std::path::PathBuf;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::{
     ffi::OsStr,
     fs,
@@ -27,7 +27,7 @@ use std::{
 pub const DEFAULT_BLESS_VAR: &str = "CRAFT_BLESS";
 
 /// The most failure image pairs [`check_golden`] writes for one name in one folder.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_FAILURE_PAIRS: usize = 1000;
 
 /// Why an image could not be compared, read or written.
@@ -759,14 +759,14 @@ pub fn encode_gray_png(image: Gray8<'_>, limits: PngLimits) -> Result<Vec<u8>, I
     encode(image.width, image.height, png::ColorType::Grayscale, image.pixels, limits)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn io_error(path: &Path) -> impl FnOnce(std::io::Error) -> ImageError + '_ {
     move |source| ImageError::Io { path: path.to_path_buf(), source }
 }
 
 /// Reads and decodes the PNG at `path`. The file size is checked against
 /// `limits.max_input_bytes` before it is read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn read_png(path: &Path, limits: PngLimits) -> Result<DecodedPng, ImageError> {
     let file = fs::File::open(path).map_err(io_error(path))?;
     let len = file.metadata().map_err(io_error(path))?.len();
@@ -778,7 +778,7 @@ pub fn read_png(path: &Path, limits: PngLimits) -> Result<DecodedPng, ImageError
 
 /// Writes `bytes` to a new file next to `path`, then renames it over `path`, so a failed write
 /// leaves an existing file as it was.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_file(path: &Path, bytes: &[u8]) -> Result<(), ImageError> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
@@ -803,20 +803,20 @@ fn write_file(path: &Path, bytes: &[u8]) -> Result<(), ImageError> {
 
 /// Encodes `image` with [`encode_png`] and writes it to `path`, creating the parent folders.
 /// Nothing is written when encoding fails.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn write_png(path: &Path, image: Rgba8<'_>, limits: PngLimits) -> Result<(), ImageError> {
     write_file(path, &encode_png(image, limits)?)
 }
 
 /// Encodes `image` with [`encode_gray_png`] and writes it to `path`, creating the parent folders.
 /// Nothing is written when encoding fails.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn write_gray_png(path: &Path, image: Gray8<'_>, limits: PngLimits) -> Result<(), ImageError> {
     write_file(path, &encode_gray_png(image, limits)?)
 }
 
 /// Settings for [`check_golden`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug)]
 pub struct GoldenOptions<'a> {
     /// The variable that blesses references when its value is exactly `1`.
@@ -830,7 +830,7 @@ pub struct GoldenOptions<'a> {
     pub limits: PngLimits,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl<'a> GoldenOptions<'a> {
     /// Options with [`DEFAULT_BLESS_VAR`] and [`PngLimits::DEFAULT`].
     pub fn new(failures_dir: &'a Path, name: &'a str) -> Self {
@@ -839,12 +839,12 @@ impl<'a> GoldenOptions<'a> {
 }
 
 /// Whether a bless variable's value asks to write references: only the exact value `1` does.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn is_bless_value(value: Option<&OsStr>) -> bool {
     value == Some(OsStr::new("1"))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn validate_names(options: &GoldenOptions<'_>) -> Result<(), ImageError> {
     let var = options.bless_var;
     if var.is_empty() || var.contains(['=', '\0']) {
@@ -865,7 +865,7 @@ fn validate_names(options: &GoldenOptions<'_>) -> Result<(), ImageError> {
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn create_new(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut file = fs::OpenOptions::new().write(true).create_new(true).open(path)?;
     let written = file.write_all(bytes);
@@ -878,7 +878,7 @@ fn create_new(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 
 /// Writes the actual and difference images under new names in the failure folder. An existing
 /// file is never replaced: `<name>.actual.png`, then `<name>-1.actual.png` and so on.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_failure(options: &GoldenOptions<'_>, actual: &[u8], diff: &[u8]) -> Result<(PathBuf, PathBuf), ImageError> {
     let dir = options.failures_dir;
     fs::create_dir_all(dir).map_err(io_error(dir))?;
@@ -913,14 +913,14 @@ fn write_failure(options: &GoldenOptions<'_>, actual: &[u8], diff: &[u8]) -> Res
 /// encoded or written, [`ImageError::GoldenMismatchUnsaved`] carries the verdict together with
 /// that error. A reference that would
 /// be larger than `options.limits.max_input_bytes` is not written.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn check_golden(reference: &Path, actual: Rgba8<'_>, tolerance: Tolerance, options: GoldenOptions<'_>) -> Result<Verdict, ImageError> {
     validate_names(&options)?;
     let bless = is_bless_value(std::env::var_os(options.bless_var).as_deref());
     check_golden_with(reference, actual, tolerance, options, bless)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn check_golden_with(
     reference: &Path,
     actual: Rgba8<'_>,
@@ -966,7 +966,7 @@ fn check_golden_with(
 
 /// Fails the test that called [`assert_similar!`](crate::assert_similar); the panic names the
 /// caller's location.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[doc(hidden)]
 #[track_caller]
 #[allow(clippy::panic)]
@@ -981,7 +981,7 @@ pub fn fail_similar(error: ImageError) -> ! {
 /// let options = craft_testkit::image::GoldenOptions::new(&failures, "title_card");
 /// craft_testkit::assert_similar!(&reference, actual, tolerance, options);
 /// ```
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[macro_export]
 macro_rules! assert_similar {
     ($reference:expr, $actual:expr, $tolerance:expr, $options:expr $(,)?) => {
@@ -993,5 +993,5 @@ macro_rules! assert_similar {
 }
 
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod tests;

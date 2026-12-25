@@ -985,9 +985,9 @@ mod tests {
         assert_eq!(MAX_NODES, 1 << 22);
         // Exercise every budget path with small inputs in the gate; nightly also keeps the real cap.
         // wasm32 has no divisor and always runs the gate's part.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let full = craft_testkit::hostile::divisor() == 1;
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let full = false;
         let caps = [1000].into_iter().chain(full.then_some(MAX_NODES));
         for max in caps {

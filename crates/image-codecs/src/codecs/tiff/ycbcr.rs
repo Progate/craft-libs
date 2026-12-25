@@ -110,14 +110,14 @@ fn for_each_pixel(data: &mut [u8], stride: usize, f: impl Fn(&mut [u8]) + Sync +
     if stride == 0 {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         // Bands of whole pixels, so each task has a useful amount of work.
         let band = stride.saturating_mul(1 << 14);
         data.par_chunks_mut(band).for_each(|b| b.chunks_exact_mut(stride).for_each(&f));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     data.chunks_exact_mut(stride).for_each(f);
 }
 
